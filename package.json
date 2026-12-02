@@ -7,6 +7,7 @@
     "update": "node scripts/make-pack.mjs --fetch",
     "build": "node scripts/make-pack.mjs",
     "test": "node --test",
-    "check:solidcraft": "node scripts/check-in-solidcraft.mjs"
+    "check:solidcraft": "node scripts/check-in-solidcraft.mjs",
+    "build:plugin": "node scripts/build-plugin.mjs"
   }
 }

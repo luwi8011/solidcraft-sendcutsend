@@ -1,0 +1,1 @@
+{"entry": "filter", "params": {"value": "Gold"}, "expect": {"error": "invalid_input", "message": "is not one of"}}

@@ -1,0 +1,6 @@
+{"entry": "apply", "design": "plate.sc",
+ "params": {"material": "ALU-040", "body": [{"type": "body", "name": "Plate"}]},
+ "expect": {
+   "reply": {"result": {"rule": "SCS 5052 H32 Aluminum 0.040 in (18 ga)", "features": ["BaseFlange1"], "physical_material": "SCS 5052 H32 Aluminum"}},
+   "model": {"body_count": 1, "total": {"volume_mm3": 1524}, "bodies": [{"name": "Plate", "material": "SCS 5052 H32 Aluminum", "mass_g": 4.134}]},
+   "tolerance": 0.001}}

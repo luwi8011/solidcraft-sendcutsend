@@ -1,0 +1,2 @@
+{"entry": "pick", "params": {"panel": "sendcutsend", "event": "press", "row": "ALU-040"},
+ "expect": {"error": "any", "message": "opening sendcutsend.apply requires the app form"}}

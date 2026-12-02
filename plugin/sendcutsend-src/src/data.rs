@@ -1,0 +1,209 @@
+//! SendCutSend's sheet materials (bundled from their specs and catalog by scripts/make-pack.mjs)
+//! and the SolidCraft command parameters made from them. No host calls here, so it tests natively.
+
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+const MM_PER_IN: f64 = 25.4;
+
+/// The panel's Show choices: bendable materials, everything, or one SendCutSend material group.
+pub const FILTERS: [&str; 7] = ["Bendable", "All", "Metals", "Plastics", "Composites", "Wood and MDF", "Rubber and Gasket"];
+pub const DEFAULT_FILTER: &str = "Bendable";
+
+#[derive(Deserialize)]
+pub struct Data {
+    pub generated_at: String,
+    pub materials: Vec<Material>,
+}
+
+#[derive(Deserialize)]
+pub struct Material {
+    pub sku: String,
+    pub name: String,
+    pub group: String,
+    /// Inches, as SendCutSend writes it ("0.040").
+    pub thickness: String,
+    pub gauge: Option<String>,
+    pub density_g_cm3: Option<f64>,
+    pub bend: Option<Bend>,
+}
+
+#[derive(Deserialize)]
+pub struct Bend {
+    /// The rule's name, the same as the rule pack's.
+    pub rule: String,
+    pub k_factor: String,
+    /// Inches.
+    pub radius: String,
+    pub relief_depth: Option<String>,
+}
+
+pub fn load() -> Data {
+    serde_json::from_str(include_str!("../data/materials.json")).expect("bundled materials.json is valid")
+}
+
+fn inches_to_mm(s: &str) -> Option<f64> {
+    s.trim().parse::<f64>().ok().map(|v| v * MM_PER_IN)
+}
+
+impl Data {
+    pub fn find(&self, sku: &str) -> Option<&Material> {
+        self.materials.iter().find(|m| m.sku.eq_ignore_ascii_case(sku.trim()))
+    }
+
+    /// The materials a Show choice lists; an unknown choice lists the bendable ones.
+    pub fn filtered(&self, filter: &str) -> Vec<&Material> {
+        let filter = if FILTERS.contains(&filter) { filter } else { DEFAULT_FILTER };
+        self.materials
+            .iter()
+            .filter(|m| match filter {
+                "Bendable" => m.bend.is_some(),
+                "All" => true,
+                group => m.group == group,
+            })
+            .collect()
+    }
+
+    /// The specs' date, for the panel's footer.
+    pub fn date(&self) -> &str {
+        self.generated_at.get(..10).unwrap_or(&self.generated_at)
+    }
+}
+
+impl Material {
+    pub fn thickness_mm(&self) -> Option<f64> {
+        inches_to_mm(&self.thickness)
+    }
+
+    pub fn radius_mm(&self) -> Option<f64> {
+        self.bend.as_ref().and_then(|b| inches_to_mm(&b.radius))
+    }
+
+    /// "5052 H32 Aluminum 0.040 in (18 ga)": what a person picks from.
+    pub fn label(&self) -> String {
+        match &self.gauge {
+            Some(g) => format!("{} {} in ({g} ga)", self.name, self.thickness),
+            None => format!("{} {} in", self.name, self.thickness),
+        }
+    }
+
+    /// The SolidCraft physical material this one is assigned as: one per SendCutSend material,
+    /// shared by its thicknesses.
+    pub fn physical_name(&self) -> String {
+        format!("SCS {}", self.name)
+    }
+
+    /// `sheet.manage_rules` parameters that make (or update) this material's rule, with the
+    /// pack's name and values; None when SendCutSend doesn't bend it.
+    pub fn rule_params(&self, active: bool) -> Option<Value> {
+        let b = self.bend.as_ref()?;
+        let mut p = json!({
+            "name": b.rule,
+            "material": self.name,
+            "thickness": format!("{} in", self.thickness),
+            "k_factor": b.k_factor,
+            "bend_radius": format!("{} in", b.radius),
+            "unfold_method": "k_factor",
+            "active": active,
+        });
+        if let Some(depth) = &b.relief_depth {
+            p["relief_depth"] = json!(format!("{depth} in"));
+        }
+        Some(p)
+    }
+}
+
+/// The timeline features whose rule makes a sheet body's sheet: base, contour, converted and
+/// recognized sheets (`timeline.inspect`'s `type`). Their `rule` is what Apply to body changes.
+pub const RULE_FEATURES: [&str; 5] = ["sheet_base", "sheet_contour", "sheet_convert", "sheet_surface_convert", "sheet_recognize"];
+
+/// Whether a `timeline.inspect` reply is a feature that sets `body`'s sheet metal rule.
+pub fn sets_rule_of(inspect: &Value, body: &str) -> bool {
+    let kind = inspect["type"].as_str().unwrap_or_default();
+    if !RULE_FEATURES.contains(&kind) || inspect["suppressed"].as_bool() == Some(true) {
+        return false;
+    }
+    let def = &inspect["definition"];
+    let named = |v: &Value| v.as_array().is_some_and(|names| names.iter().any(|n| n.as_str() == Some(body)));
+    named(&def["body_names"]) || def["body"].as_str() == Some(body)
+}
+
+/// A selection field's body: `[{"type": "body", "name": "Plate"}]`, or a plain name from a script.
+pub fn body_name(v: &Value) -> Option<String> {
+    let first = match v {
+        Value::Array(items) => items.first()?,
+        other => other,
+    };
+    match first {
+        Value::String(s) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        Value::Object(o) => o.get("name").and_then(Value::as_str).map(str::to_string),
+        _ => None,
+    }
+}
+
+/// A panel event's text value: `"Metals"`, or the typed form `{"text": "Metals"}`.
+pub fn event_text(v: &Value) -> Option<&str> {
+    match v {
+        Value::String(s) => Some(s),
+        Value::Object(o) => o.get("text").or_else(|| o.get("Text")).and_then(Value::as_str),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bundled_data_loads_and_bendable_rules_match_the_pack_names() {
+        let data = load();
+        let al = data.find("alu-040").expect("5052 .040 is in the bundle");
+        assert_eq!(al.label(), "5052 H32 Aluminum 0.040 in (18 ga)");
+        let p = al.rule_params(true).unwrap();
+        assert_eq!(p["name"], "SCS 5052 H32 Aluminum 0.040 in (18 ga)");
+        assert_eq!(p["thickness"], "0.040 in");
+        assert_eq!(p["bend_radius"], "0.024 in");
+        assert_eq!(p["relief_depth"], "0.084 in");
+        assert!((al.thickness_mm().unwrap() - 1.016).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_material_sendcutsend_does_not_bend_has_no_rule() {
+        let data = load();
+        let al6061 = data.find("ALU6061-063").expect("6061 .063 is in the bundle");
+        assert!(al6061.rule_params(true).is_none());
+        assert_eq!(al6061.physical_name(), "SCS 6061 T6 Aluminum");
+    }
+
+    #[test]
+    fn filters() {
+        let data = load();
+        let bendable = data.filtered("Bendable");
+        assert!(!bendable.is_empty() && bendable.iter().all(|m| m.bend.is_some()));
+        assert_eq!(data.filtered("All").len(), data.materials.len());
+        assert!(data.filtered("Metals").iter().all(|m| m.group == "Metals"));
+        assert_eq!(data.filtered("no such group").len(), bendable.len());
+    }
+
+    #[test]
+    fn finds_the_features_that_set_a_bodys_rule() {
+        let base = json!({"type": "sheet_base", "definition": {"body_names": ["Plate"]}});
+        let convert = json!({"type": "sheet_convert", "definition": {"body": "Box"}});
+        let edge = json!({"type": "sheet_edge", "definition": {"body_names": ["Plate"]}});
+        let suppressed = json!({"type": "sheet_base", "suppressed": true, "definition": {"body_names": ["Plate"]}});
+        assert!(sets_rule_of(&base, "Plate"));
+        assert!(!sets_rule_of(&base, "Other"));
+        assert!(sets_rule_of(&convert, "Box"));
+        assert!(!sets_rule_of(&edge, "Plate"));
+        assert!(!sets_rule_of(&suppressed, "Plate"));
+    }
+
+    #[test]
+    fn reads_bodies_and_event_values_in_both_shapes() {
+        assert_eq!(body_name(&json!([{"type": "body", "name": "Plate"}])).as_deref(), Some("Plate"));
+        assert_eq!(body_name(&json!("Plate")).as_deref(), Some("Plate"));
+        assert_eq!(body_name(&json!([])), None);
+        assert_eq!(event_text(&json!("Metals")), Some("Metals"));
+        assert_eq!(event_text(&json!({"text": "Metals"})), Some("Metals"));
+    }
+}

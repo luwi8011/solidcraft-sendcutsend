@@ -1,0 +1,2 @@
+{"entry": "use", "params": {"row": "ALU-040"},
+ "expect": {"reply": {"result": {"rule": "SCS 5052 H32 Aluminum 0.040 in (18 ga)", "active": true}}}}

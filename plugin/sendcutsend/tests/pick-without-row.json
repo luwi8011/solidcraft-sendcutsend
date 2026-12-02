@@ -1,0 +1,1 @@
+{"entry": "pick", "params": {"panel": "sendcutsend", "event": "press"}, "expect": {"error": "invalid_input", "message": "select a material"}}

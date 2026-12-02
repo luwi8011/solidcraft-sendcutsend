@@ -3,25 +3,15 @@
 // created with its values, a 2 in x 1 in L contour flange is bent with it, and the flat length
 // must equal the legs' outside lengths less the 90° bend deduction from its K-factor and radius.
 // Needs solidcraft-cli: $SOLIDCRAFT_CLI, on PATH, or downloaded once by `uvx solidcraft --version`.
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { homedir } from 'node:os';
 import { bendDeduction90 } from './pack.mjs';
+import { findCli } from './solidcraft-cli.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pack = JSON.parse(await readFile(join(root, 'packs', 'sendcutsend.sheet-rules.json'), 'utf8'));
-
-async function findCli() {
-  if (process.env.SOLIDCRAFT_CLI) return process.env.SOLIDCRAFT_CLI;
-  try { execFileSync('solidcraft-cli', ['--version'], { stdio: 'ignore' }); return 'solidcraft-cli'; } catch {}
-  const cache = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'solidcraft', 'cli');
-  const versions = await readdir(cache).catch(() => []);
-  const latest = versions.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
-  if (latest) return join(cache, latest, 'solidcraft-cli');
-  throw new Error('solidcraft-cli not found: set SOLIDCRAFT_CLI or run `uvx solidcraft --version` once');
-}
 
 const cli = await findCli();
 const IN = 25.4;

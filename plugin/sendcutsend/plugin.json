@@ -1,0 +1,982 @@
+{
+  "id": "sendcutsend",
+  "name": "SendCutSend",
+  "version": "0.1.0",
+  "description": "SendCutSend's sheet materials (specs of 2026-12-01): apply a material's bending rule and density to a body, or use its rule for new sheet metal.",
+  "capabilities": [
+    "commands@0.2",
+    "ui@0.1",
+    "forms@0.1",
+    "user-storage@0.1"
+  ],
+  "runtime": {
+    "module": "sendcutsend.wasm",
+    "commands": [
+      "sheet.manage_rules",
+      "document.inspect",
+      "timeline.inspect",
+      "timeline.edit",
+      "material.list",
+      "material.create",
+      "material.edit",
+      "material.assign"
+    ],
+    "entries": [
+      {
+        "name": "panel",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Sheet Metal"
+          }
+        ]
+      },
+      {
+        "name": "refresh",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "filter",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "pick",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "use",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "apply",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "material",
+            "body"
+          ],
+          "properties": {
+            "material": {
+              "type": "string",
+              "title": "SendCutSend material",
+              "oneOf": [
+                {
+                  "const": "SS1075-015",
+                  "title": "1075 Spring Steel 0.015 in (not bent)"
+                },
+                {
+                  "const": "ALU2024-025",
+                  "title": "2024 T3 Aluminum 0.025 in (24 ga) (not bent)"
+                },
+                {
+                  "const": "CRO4130-050",
+                  "title": "4130 Chromoly 0.050 in"
+                },
+                {
+                  "const": "CRO4130-063",
+                  "title": "4130 Chromoly 0.063 in"
+                },
+                {
+                  "const": "CRO4130-125",
+                  "title": "4130 Chromoly 0.125 in"
+                },
+                {
+                  "const": "CRO4130-190",
+                  "title": "4130 Chromoly 0.190 in"
+                },
+                {
+                  "const": "CRO4130-250",
+                  "title": "4130 Chromoly 0.250 in"
+                },
+                {
+                  "const": "ALU-040",
+                  "title": "5052 H32 Aluminum 0.040 in (18 ga)"
+                },
+                {
+                  "const": "ALU-063",
+                  "title": "5052 H32 Aluminum 0.063 in (14 ga)"
+                },
+                {
+                  "const": "ALU-080",
+                  "title": "5052 H32 Aluminum 0.080 in (12 ga)"
+                },
+                {
+                  "const": "ALU-090",
+                  "title": "5052 H32 Aluminum 0.090 in (11 ga)"
+                },
+                {
+                  "const": "ALU-100",
+                  "title": "5052 H32 Aluminum 0.100 in (10 ga)"
+                },
+                {
+                  "const": "ALU-125",
+                  "title": "5052 H32 Aluminum 0.125 in (8 ga)"
+                },
+                {
+                  "const": "ALU-187",
+                  "title": "5052 H32 Aluminum 0.187 in"
+                },
+                {
+                  "const": "ALU-250",
+                  "title": "5052 H32 Aluminum 0.250 in"
+                },
+                {
+                  "const": "ALU-313",
+                  "title": "5052 H32 Aluminum 0.313 in (not bent)"
+                },
+                {
+                  "const": "ALU-375",
+                  "title": "5052 H32 Aluminum 0.375 in (not bent)"
+                },
+                {
+                  "const": "ALU-500",
+                  "title": "5052 H32 Aluminum 0.500 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-040",
+                  "title": "6061 T6 Aluminum 0.040 in (18 ga) (not bent)"
+                },
+                {
+                  "const": "ALU6061-063",
+                  "title": "6061 T6 Aluminum 0.063 in (14 ga) (not bent)"
+                },
+                {
+                  "const": "ALU6061-080",
+                  "title": "6061 T6 Aluminum 0.080 in (12 ga) (not bent)"
+                },
+                {
+                  "const": "ALU6061-100",
+                  "title": "6061 T6 Aluminum 0.100 in (12 ga) (not bent)"
+                },
+                {
+                  "const": "ALU6061-125",
+                  "title": "6061 T6 Aluminum 0.125 in (8 ga) (not bent)"
+                },
+                {
+                  "const": "ALU6061-187",
+                  "title": "6061 T6 Aluminum 0.187 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-250",
+                  "title": "6061 T6 Aluminum 0.250 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-313",
+                  "title": "6061 T6 Aluminum 0.313 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-375",
+                  "title": "6061 T6 Aluminum 0.375 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-500",
+                  "title": "6061 T6 Aluminum 0.500 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-625",
+                  "title": "6061 T6 Aluminum 0.625 in (not bent)"
+                },
+                {
+                  "const": "ALU6061-750",
+                  "title": "6061 T6 Aluminum 0.750 in (not bent)"
+                },
+                {
+                  "const": "ALU7075-125",
+                  "title": "7075 T6 Aluminum 0.125 in (8 ga) (not bent)"
+                },
+                {
+                  "const": "ALU7075-190",
+                  "title": "7075 T6 Aluminum 0.190 in (not bent)"
+                },
+                {
+                  "const": "ALU7075-250",
+                  "title": "7075 T6 Aluminum 0.250 in (not bent)"
+                },
+                {
+                  "const": "CRS-030",
+                  "title": "A36/1008 Mild Steel 0.030 in (22 ga)"
+                },
+                {
+                  "const": "CRS-048",
+                  "title": "A36/1008 Mild Steel 0.048 in (18 ga)"
+                },
+                {
+                  "const": "CRS-059",
+                  "title": "A36/1008 Mild Steel 0.059 in (16 ga)"
+                },
+                {
+                  "const": "CRS-074",
+                  "title": "A36/1008 Mild Steel 0.074 in (14 ga)"
+                },
+                {
+                  "const": "CRS-104",
+                  "title": "A36/1008 Mild Steel 0.104 in (12 ga)"
+                },
+                {
+                  "const": "CRS-119",
+                  "title": "A36/1008 Mild Steel 0.119 in (11 ga)"
+                },
+                {
+                  "const": "CRS-135",
+                  "title": "A36/1008 Mild Steel 0.135 in (10 ga)"
+                },
+                {
+                  "const": "HRP-188",
+                  "title": "A36/1008 Mild Steel 0.188 in"
+                },
+                {
+                  "const": "HRP-250",
+                  "title": "A36/1008 Mild Steel 0.250 in"
+                },
+                {
+                  "const": "HRP-313",
+                  "title": "A36/1008 Mild Steel 0.313 in (not bent)"
+                },
+                {
+                  "const": "HRP-375",
+                  "title": "A36/1008 Mild Steel 0.375 in (not bent)"
+                },
+                {
+                  "const": "HRP-500",
+                  "title": "A36/1008 Mild Steel 0.500 in (not bent)"
+                },
+                {
+                  "const": "ABSBLACK-125",
+                  "title": "ABS Black 0.125 in (not bent)"
+                },
+                {
+                  "const": "ABSBLACK-187",
+                  "title": "ABS Black 0.187 in (not bent)"
+                },
+                {
+                  "const": "ABSBLACK-234",
+                  "title": "ABS Black 0.234 in (not bent)"
+                },
+                {
+                  "const": "ABSWHITE-125",
+                  "title": "ABS White 0.125 in (not bent)"
+                },
+                {
+                  "const": "ABSWHITE-187",
+                  "title": "ABS White 0.187 in (not bent)"
+                },
+                {
+                  "const": "ABSWHITE-234",
+                  "title": "ABS White 0.234 in (not bent)"
+                },
+                {
+                  "const": "ACMBLACK-118",
+                  "title": "ACM - Black 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACMBLACK-236",
+                  "title": "ACM - Black 0.236 in (not bent)"
+                },
+                {
+                  "const": "ACMBRUSHED-118",
+                  "title": "ACM - Brushed Finish 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACMWHITE-118",
+                  "title": "ACM - White 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACMWHITE-236",
+                  "title": "ACM - White 0.236 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICBK-118",
+                  "title": "Acrylic-Black 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICBL-118",
+                  "title": "Acrylic-Blue 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICCL-063",
+                  "title": "Acrylic-Clear 0.063 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICCL-118",
+                  "title": "Acrylic-Clear 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICCL-177",
+                  "title": "Acrylic-Clear 0.177 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICCL-214",
+                  "title": "Acrylic-Clear 0.214 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICCL-375",
+                  "title": "Acrylic-Clear 0.375 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICCL-500",
+                  "title": "Acrylic-Clear 0.500 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICDGY-118",
+                  "title": "Acrylic-Dark Grey 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICGN-118",
+                  "title": "Acrylic-Green 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICLGY-118",
+                  "title": "Acrylic-Light Grey 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICMIR-118",
+                  "title": "Acrylic-Mirror 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICRD-118",
+                  "title": "Acrylic-Red 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICWT-118",
+                  "title": "Acrylic-White 0.118 in (not bent)"
+                },
+                {
+                  "const": "ACRYLICYL-118",
+                  "title": "Acrylic-Yellow 0.118 in (not bent)"
+                },
+                {
+                  "const": "AR400-250",
+                  "title": "AR400 Steel 0.250 in (not bent)"
+                },
+                {
+                  "const": "AR500-119",
+                  "title": "AR500 Steel 0.119 in (11 ga) (not bent)"
+                },
+                {
+                  "const": "AR500-187",
+                  "title": "AR500 Steel 0.187 in (not bent)"
+                },
+                {
+                  "const": "AR500-250",
+                  "title": "AR500 Steel 0.250 in (not bent)"
+                },
+                {
+                  "const": "AR500-375",
+                  "title": "AR500 Steel 0.375 in (not bent)"
+                },
+                {
+                  "const": "AR500-500",
+                  "title": "AR500 Steel 0.500 in (not bent)"
+                },
+                {
+                  "const": "BRS-040",
+                  "title": "Brass 0.040 in (18 ga)"
+                },
+                {
+                  "const": "BRS-063",
+                  "title": "Brass 0.063 in (14 ga)"
+                },
+                {
+                  "const": "BRS-125",
+                  "title": "Brass 0.125 in (8 ga)"
+                },
+                {
+                  "const": "BRS-187",
+                  "title": "Brass 0.187 in"
+                },
+                {
+                  "const": "BRS-250",
+                  "title": "Brass 0.250 in"
+                },
+                {
+                  "const": "CARBON1MM-039",
+                  "title": "Carbon Fiber 0.039 in (not bent)"
+                },
+                {
+                  "const": "CARBON-063",
+                  "title": "Carbon Fiber 0.063 in (not bent)"
+                },
+                {
+                  "const": "CARBON2MM-079",
+                  "title": "Carbon Fiber 0.079 in (not bent)"
+                },
+                {
+                  "const": "CARBON3MM-118",
+                  "title": "Carbon Fiber 0.118 in (not bent)"
+                },
+                {
+                  "const": "CARBON4MM-157",
+                  "title": "Carbon Fiber 0.157 in (not bent)"
+                },
+                {
+                  "const": "CARBON5MM-197",
+                  "title": "Carbon Fiber 0.197 in (not bent)"
+                },
+                {
+                  "const": "CARBON8MM-315",
+                  "title": "Carbon Fiber 0.315 in (not bent)"
+                },
+                {
+                  "const": "CHIPBOARD-030",
+                  "title": "CHIPBOARD 0.030 in (not bent)"
+                },
+                {
+                  "const": "POLYPRO-030",
+                  "title": "Clear Polypropylene Sheet 0.030 in (not bent)"
+                },
+                {
+                  "const": "COP-032",
+                  "title": "Copper 0.032 in (18 ga)"
+                },
+                {
+                  "const": "COP-040",
+                  "title": "Copper 0.040 in (18 ga)"
+                },
+                {
+                  "const": "COP-063",
+                  "title": "Copper 0.063 in (16 ga)"
+                },
+                {
+                  "const": "COP-125",
+                  "title": "Copper 0.125 in (11 ga)"
+                },
+                {
+                  "const": "COP-187",
+                  "title": "Copper 0.187 in"
+                },
+                {
+                  "const": "COP-250",
+                  "title": "Copper 0.250 in"
+                },
+                {
+                  "const": "DELRIN-125",
+                  "title": "Delrin 0.125 in (not bent)"
+                },
+                {
+                  "const": "DELRIN-270",
+                  "title": "Delrin 0.270 in (not bent)"
+                },
+                {
+                  "const": "G10BLACK-063",
+                  "title": "G10 Black fiberglass 0.063 in (not bent)"
+                },
+                {
+                  "const": "G10BLACK-125",
+                  "title": "G10 Black fiberglass 0.125 in (not bent)"
+                },
+                {
+                  "const": "G10BLACK-187",
+                  "title": "G10 Black fiberglass 0.187 in (not bent)"
+                },
+                {
+                  "const": "G10BLACK-250",
+                  "title": "G10 Black fiberglass 0.250 in (not bent)"
+                },
+                {
+                  "const": "G10BLACK-375",
+                  "title": "G10 Black fiberglass 0.375 in (not bent)"
+                },
+                {
+                  "const": "G10BLACK-500",
+                  "title": "G10 Black fiberglass 0.500 in (not bent)"
+                },
+                {
+                  "const": "G90-030",
+                  "title": "G90 Galvanized 0.030 in (22 ga)"
+                },
+                {
+                  "const": "G90-048",
+                  "title": "G90 Galvanized 0.048 in (18 ga)"
+                },
+                {
+                  "const": "G90-059",
+                  "title": "G90 Galvanized 0.059 in (16 ga)"
+                },
+                {
+                  "const": "G90-074",
+                  "title": "G90 Galvanized 0.074 in (14 ga)"
+                },
+                {
+                  "const": "GARLOCK-031",
+                  "title": "Garlock Blue Gard 3200 0.031 in (not bent)"
+                },
+                {
+                  "const": "TIGR2-040",
+                  "title": "Grade 2 Titanium 0.040 in"
+                },
+                {
+                  "const": "TIGR5-040",
+                  "title": "Grade 5 Titanium 0.040 in (not bent)"
+                },
+                {
+                  "const": "TIGR5-063",
+                  "title": "Grade 5 Titanium 0.063 in (not bent)"
+                },
+                {
+                  "const": "TIGR5-125",
+                  "title": "Grade 5 Titanium 0.125 in (not bent)"
+                },
+                {
+                  "const": "TIGR5-187",
+                  "title": "Grade 5 Titanium 0.187 in (not bent)"
+                },
+                {
+                  "const": "TIGR5-250",
+                  "title": "Grade 5 Titanium 0.250 in (not bent)"
+                },
+                {
+                  "const": "HARDBOARD-125",
+                  "title": "HARDBOARD 0.125 in (not bent)"
+                },
+                {
+                  "const": "HDPEBLACK-187",
+                  "title": "HDPE BLACK 0.187 in (not bent)"
+                },
+                {
+                  "const": "HDPEBLACK-250",
+                  "title": "HDPE BLACK 0.250 in (not bent)"
+                },
+                {
+                  "const": "HDPEBLACK-375",
+                  "title": "HDPE BLACK 0.375 in (not bent)"
+                },
+                {
+                  "const": "HDPEBLACK-500",
+                  "title": "HDPE BLACK 0.500 in (not bent)"
+                },
+                {
+                  "const": "HDPEWHITE-250",
+                  "title": "HDPE WHITE 0.250 in (not bent)"
+                },
+                {
+                  "const": "HDPEWHITE-375",
+                  "title": "HDPE WHITE 0.375 in (not bent)"
+                },
+                {
+                  "const": "HDPEWHITE-500",
+                  "title": "HDPE WHITE 0.500 in (not bent)"
+                },
+                {
+                  "const": "CR1095-125",
+                  "title": "High Carbon 1095 Steel 0.125 in (not bent)"
+                },
+                {
+                  "const": "CR1095-187",
+                  "title": "High Carbon 1095 Steel 0.187 in (not bent)"
+                },
+                {
+                  "const": "MDF-125",
+                  "title": "MDF 0.125 in (not bent)"
+                },
+                {
+                  "const": "MDF-250",
+                  "title": "MDF 0.250 in (not bent)"
+                },
+                {
+                  "const": "MDF-375",
+                  "title": "MDF 0.375 in (not bent)"
+                },
+                {
+                  "const": "MDF-500",
+                  "title": "MDF 0.500 in (not bent)"
+                },
+                {
+                  "const": "ALUMIC6-250",
+                  "title": "MIC6 Cast Aluminum Plate 0.250 in (not bent)"
+                },
+                {
+                  "const": "ALUMIC6-375",
+                  "title": "MIC6 Cast Aluminum Plate 0.375 in (not bent)"
+                },
+                {
+                  "const": "ALUMIC6-500",
+                  "title": "MIC6 Cast Aluminum Plate 0.500 in (not bent)"
+                },
+                {
+                  "const": "MYLARCLEAR-005",
+                  "title": "Mylar-Clear 0.005 in (not bent)"
+                },
+                {
+                  "const": "MYLARCLEAR-010",
+                  "title": "Mylar-Clear 0.010 in (not bent)"
+                },
+                {
+                  "const": "NEOBLK-063",
+                  "title": "Neoprene Rubber (50-60A Duro) 0.063 in (not bent)"
+                },
+                {
+                  "const": "NEOBLK-125",
+                  "title": "Neoprene Rubber (50-60A Duro) 0.125 in (not bent)"
+                },
+                {
+                  "const": "NEOFRHS-063",
+                  "title": "Neoprene Rubber (60A Duro) 0.063 in (not bent)"
+                },
+                {
+                  "const": "NEOFRHS-125",
+                  "title": "Neoprene Rubber (60A Duro) 0.125 in (not bent)"
+                },
+                {
+                  "const": "PHENOLICLINEN-125",
+                  "title": "Phenolic Linen LE 0.125 in (not bent)"
+                },
+                {
+                  "const": "PHENOLICLINEN-250",
+                  "title": "Phenolic Linen LE 0.250 in (not bent)"
+                },
+                {
+                  "const": "PHENOLICLINEN-375",
+                  "title": "Phenolic Linen LE 0.375 in (not bent)"
+                },
+                {
+                  "const": "PLYWOODBIRCH-125",
+                  "title": "Plywood Birch 0.125 in (not bent)"
+                },
+                {
+                  "const": "PLYWOODBIRCH-250",
+                  "title": "Plywood Birch 0.250 in (not bent)"
+                },
+                {
+                  "const": "PLYWOODBIRCH-354",
+                  "title": "Plywood Birch 0.354 in (not bent)"
+                },
+                {
+                  "const": "PLYWOODBIRCH-472",
+                  "title": "Plywood Birch 0.472 in (not bent)"
+                },
+                {
+                  "const": "POLYCARBONATEBLACK-118",
+                  "title": "Polycarbonate-Black 0.118 in"
+                },
+                {
+                  "const": "POLYCARBONATEBLACK-177",
+                  "title": "Polycarbonate-Black 0.177 in"
+                },
+                {
+                  "const": "POLYCARBONATEBLACK-220",
+                  "title": "Polycarbonate-Black 0.220 in"
+                },
+                {
+                  "const": "POLYCARBONATECLEAR-118",
+                  "title": "Polycarbonate-Clear 0.118 in"
+                },
+                {
+                  "const": "POLYCARBONATECLEAR-177",
+                  "title": "Polycarbonate-Clear 0.177 in"
+                },
+                {
+                  "const": "POLYCARBONATECLEAR-220",
+                  "title": "Polycarbonate-Clear 0.220 in"
+                },
+                {
+                  "const": "PEFBLK-875",
+                  "title": "Polyethylene Foam 0.875 in (not bent)"
+                },
+                {
+                  "const": "PEFBLK-1125",
+                  "title": "Polyethylene Foam 1.125 in (not bent)"
+                },
+                {
+                  "const": "PEFBLK-2250",
+                  "title": "Polyethylene Foam 2.250 in (not bent)"
+                },
+                {
+                  "const": "CORK-063",
+                  "title": "Rubberized Cork 0.063 in (not bent)"
+                },
+                {
+                  "const": "CORK-125",
+                  "title": "Rubberized Cork 0.125 in (not bent)"
+                },
+                {
+                  "const": "SST-030",
+                  "title": "Stainless Steel (304 series) 0.030 in (22 ga)"
+                },
+                {
+                  "const": "SST-048",
+                  "title": "Stainless Steel (304 series) 0.048 in (18 ga)"
+                },
+                {
+                  "const": "SST-060",
+                  "title": "Stainless Steel (304 series) 0.060 in (16 ga)"
+                },
+                {
+                  "const": "SST-074",
+                  "title": "Stainless Steel (304 series) 0.074 in (14 ga)"
+                },
+                {
+                  "const": "SST-100",
+                  "title": "Stainless Steel (304 series) 0.100 in (12 ga)"
+                },
+                {
+                  "const": "SST-125",
+                  "title": "Stainless Steel (304 series) 0.125 in (11 ga)"
+                },
+                {
+                  "const": "SST-187",
+                  "title": "Stainless Steel (304 series) 0.187 in"
+                },
+                {
+                  "const": "SST-250",
+                  "title": "Stainless Steel (304 series) 0.250 in"
+                },
+                {
+                  "const": "SST-375",
+                  "title": "Stainless Steel (304 series) 0.375 in (not bent)"
+                },
+                {
+                  "const": "SST-500",
+                  "title": "Stainless Steel (304 series) 0.500 in (not bent)"
+                },
+                {
+                  "const": "SST316-060",
+                  "title": "Stainless Steel (316 series) 0.060 in (16 ga)"
+                },
+                {
+                  "const": "SST316-125",
+                  "title": "Stainless Steel (316 series) 0.125 in (11 ga)"
+                },
+                {
+                  "const": "SST316-187",
+                  "title": "Stainless Steel (316 series) 0.187 in"
+                },
+                {
+                  "const": "SST316-250",
+                  "title": "Stainless Steel (316 series) 0.250 in"
+                },
+                {
+                  "const": "SSTCPM-155",
+                  "title": "Stainless Steel CPM Magnacut 0.155 in (not bent)"
+                },
+                {
+                  "const": "NITBLK-063",
+                  "title": "Synthetic Nitrile Rubber (NBR, Buna-N) 0.063 in (not bent)"
+                },
+                {
+                  "const": "NITBLK-125",
+                  "title": "Synthetic Nitrile Rubber (NBR, Buna-N) 0.125 in (not bent)"
+                },
+                {
+                  "const": "UHMWBLACK-375",
+                  "title": "UHMW Black 0.375 in (not bent)"
+                },
+                {
+                  "const": "UHMWBLACK-500",
+                  "title": "UHMW Black 0.500 in (not bent)"
+                },
+                {
+                  "const": "UHMWWHITE-375",
+                  "title": "UHMW White 0.375 in (not bent)"
+                },
+                {
+                  "const": "UHMWWHITE-500",
+                  "title": "UHMW White 0.500 in (not bent)"
+                },
+                {
+                  "const": "VHB5952-045",
+                  "title": "VHB Double Sided Foam Adhesive Tape 0.045 in (not bent)"
+                },
+                {
+                  "const": "VITBLK-063",
+                  "title": "Viton Rubber (FKM) 0.063 in (not bent)"
+                },
+                {
+                  "const": "VITBLK-125",
+                  "title": "Viton Rubber (FKM) 0.125 in (not bent)"
+                }
+              ]
+            },
+            "body": {
+              "type": "array",
+              "title": "Body",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              }
+            },
+            "rule": {
+              "type": "boolean",
+              "title": "Use its sheet metal rule (bendable materials)",
+              "default": true
+            },
+            "physical_material": {
+              "type": "boolean",
+              "title": "Assign its physical material (density)",
+              "default": true
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Sheet Metal"
+          }
+        ]
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "sendcutsend",
+          "title": "SendCutSend",
+          "zones": [
+            "right",
+            "left"
+          ],
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/filter",
+                    "fields": [
+                      {
+                        "key": "show",
+                        "label": "Show",
+                        "kind": "choice",
+                        "choices": [
+                          "Bendable",
+                          "All",
+                          "Metals",
+                          "Plastics",
+                          "Composites",
+                          "Wood and MDF",
+                          "Rubber and Gasket"
+                        ],
+                        "on_change": "filter"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Apply to body…",
+                      "icon": null,
+                      "entry": "pick"
+                    },
+                    {
+                      "label": "Use for new sheet metal",
+                      "icon": null,
+                      "entry": "use"
+                    },
+                    {
+                      "label": "Refresh",
+                      "icon": null,
+                      "entry": "refresh"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/materials",
+                    "row_id": "sku",
+                    "columns": [
+                      {
+                        "key": "name",
+                        "label": "Material",
+                        "unit": null
+                      },
+                      {
+                        "key": "thickness",
+                        "label": "Thickness",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "gauge",
+                        "label": "Gauge",
+                        "unit": null
+                      },
+                      {
+                        "key": "k_factor",
+                        "label": "K",
+                        "unit": null
+                      },
+                      {
+                        "key": "radius",
+                        "label": "Bend radius",
+                        "unit": "length"
+                      },
+                      {
+                        "key": "density",
+                        "label": "g/cm³",
+                        "unit": null
+                      }
+                    ],
+                    "select": "single",
+                    "on_select": null,
+                    "on_edit": "pick"
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/status",
+                    "fields": [
+                      {
+                        "key": "message",
+                        "label": "Last action",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "workspaces": []
+    },
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 64,
+      "deadline_ms": 10000
+    }
+  }
+}
