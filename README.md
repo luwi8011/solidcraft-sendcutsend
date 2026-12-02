@@ -1,25 +1,50 @@
 # SendCutSend for SolidCraft
 
-This project gives SolidCraft SendCutSend's materials and bending rules in two forms:
+This project gives [SolidCraft](https://solidcraft.io) SendCutSend's materials and bending rules in
+two forms:
 
-- **A rule pack**: a file of sheet metal rules you import into SolidCraft once.
 - **A plugin**: a SendCutSend panel inside SolidCraft that applies a material to a body, checks a
   part against SendCutSend's limits, and writes the file to upload.
+- **A rule pack**: a file of sheet metal rules you import into SolidCraft once.
 
 Both are built from SendCutSend's public specs and catalog files (see [PLAN.md](PLAN.md)). They
-work with SolidCraft 0.53.
+work with SolidCraft 0.53 or newer.
+
+This is an early (0.x) version. It is tested in automated tests, but not yet on many machines.
+
+## Download
+
+- **Plugin:** [sendcutsend.zip](https://github.com/luwi8011/solidcraft-sendcutsend/releases/latest/download/sendcutsend.zip)
+- **Rule pack:** [sendcutsend.sheet-rules.json](https://github.com/luwi8011/solidcraft-sendcutsend/releases/latest/download/sendcutsend.sheet-rules.json)
+
+All releases: <https://github.com/luwi8011/solidcraft-sendcutsend/releases>
+
+The plugin is a WebAssembly file that runs inside SolidCraft, so it isn't a Windows program and
+Windows SmartScreen doesn't apply to it. It is not code-signed; SolidCraft shows what it asks for
+(file commands and one exports folder) before you install.
 
 ## The plugin
 
 ### Install
 
-1. Download [`dist/sendcutsend-0.2.0.zip`](dist/).
+Either:
+
+1. Download [`sendcutsend.zip`](https://github.com/luwi8011/solidcraft-sendcutsend/releases/latest/download/sendcutsend.zip).
 2. In SolidCraft, open **Preferences › Plugins**, choose **Install plugin…**, and pick the zip.
-3. The confirmation screen asks for two things:
-   - **file commands**, for writing the upload files;
-   - an **exports** folder: pick where the upload files should go, e.g.
-     `Documents\SolidCraft\SendCutSend`.
-4. Choose **Install**.
+
+or, without downloading anything:
+
+1. In SolidCraft, open **Preferences › Plugins** and choose **Install from GitHub**.
+2. Enter `luwi8011/solidcraft-sendcutsend`.
+
+Then, on the confirmation screen, which asks for two things:
+
+- **file commands**, for writing the upload files;
+- an **exports** folder: pick where the upload files should go, e.g.
+  `Documents\SolidCraft\SendCutSend`.
+
+Choose **Install**. SolidCraft's plugin update check reads this repo's latest release, so it
+offers new versions as they come.
 
 The **Sheet Metal** tab then gets three buttons: **panel** (opens the SendCutSend panel),
 **check** and **export**. **apply** is there too, as a form that doesn't need the panel.
@@ -117,7 +142,8 @@ npm run build:plugin      # build, check and test the plugin; writes dist/sendcu
 - `update` saves both files in `data/`, so changes show in Git, and lists changed rules in
   `packs/CHANGES.md`.
 - Before rebuilding a plugin you'll release, raise `PLUGIN_VERSION` in
-  `scripts/plugin-manifest.mjs`. Then install the new zip over the old one.
+  `scripts/plugin-manifest.mjs` and `version` in `package.json` (they must match). Then install
+  the new zip over the old one.
 - SolidCraft's pack import skips any rule whose name you already have. To pick up changed values,
   first delete the personal rules listed in `CHANGES.md`, then import the new pack.
 - The plugin updates a design's SCS rule whenever you apply or use it again.
@@ -125,6 +151,38 @@ npm run build:plugin      # build, check and test the plugin; writes dist/sendcu
 `check:solidcraft` checks each rule in a real SolidCraft. For each rule it creates the rule, bends
 a 2 in × 1 in L-bracket, and checks that the flat length equals the outside leg lengths less the
 bend deduction from the rule's K-factor and radius.
+
+## Releasing
+
+```sh
+ws-publish -m "…"         # commit and push first: the release step refuses unpushed work
+npm run release           # build the plugin, check the zip, create the GitHub release
+```
+
+`scripts/release.mjs` builds the plugin and checks that the zip's `plugin.json` has the same
+version as `package.json`. It then runs `gh release create v<version>` with two files:
+
+- `sendcutsend.zip`, the plugin;
+- `sendcutsend.sheet-rules.json`, the rule pack.
+
+The names are fixed, because the download links above and SolidCraft's *Install from GitHub*
+depend on them. The release must hold exactly one `.zip`, which is why the pack stays a `.json`.
+Add `-- --dry-run` to print the `gh` command instead, or `-- --skip-build` to reuse the built zip.
+A tag can be released once; for a fix, raise the version.
+
+## Data and credits
+
+The materials, thicknesses, K-factors, bend radii, limits and densities all come from
+[SendCutSend](https://sendcutsend.com)'s public engineering specs and catalog files
+(`app.sendcutsend.com/sendcutsend-specs.json` and `sendcutsend-catalog.json`), which SendCutSend
+publishes for design validation. The copies in `data/` and in the plugin are from their specs of
+2026-12-01.
+
+- The data belongs to SendCutSend and may be out of date: they change it, and this project only
+  knows the copy it was built from. Re-run `npm run update` for newer specs, or check
+  [sendcutsend.com](https://sendcutsend.com) before ordering.
+- The plugin never contacts SendCutSend: it has no network access, and everything it uses is
+  bundled. You upload your file yourself at app.sendcutsend.com.
 
 ## Where SendCutSend's own numbers disagree
 
@@ -163,3 +221,10 @@ Requirements:
 - `solidcraft-cli`: set `SOLIDCRAFT_CLI`, have it on PATH, or run `uvx solidcraft --version` once
 
 The Rust unit tests run natively with `cargo test` in `plugin/sendcutsend-src`.
+
+## License and non-affiliation
+
+MIT: see [LICENSE](LICENSE). Copyright (c) 2026 Lucas Wilson.
+
+This project is independent. It is not affiliated with or endorsed by SendCutSend or by Tangency
+Labs, the makers of SolidCraft. SendCutSend and SolidCraft are trademarks of their owners.

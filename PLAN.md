@@ -1,9 +1,10 @@
 # Plan: SendCutSend for SolidCraft
 
-Status (2026-12-02): **phases 1–3 built.** That covers the rule pack, the panel plugin with Apply to
-body and Use for new sheet metal, and Check and Export. The plugin is `dist/sendcutsend-0.2.0.zip`,
-and `solidcraft-cli plugin test` passes all 24 of its test cases. Not yet installed or tried in the
-desktop app on the laptop; Phase 4 (Workshop) isn't started.
+Status (2026-12-02): **phases 1–3 built; the repo is public and plugin 0.2.0 is released** on
+GitHub (see README.md, "Download" and "Releasing"). That covers the rule pack, the panel plugin with
+Apply to body and Use for new sheet metal, and Check and Export. `solidcraft-cli plugin test` passes
+all 24 of its test cases. Not yet installed or tried in the desktop app on the laptop. The
+Workshop (Phase 4) needs Lucas to sign in with GitHub; the repo is ready for it.
 
 Goal: design sheet metal parts in SolidCraft with SendCutSend's (SCS) real materials and bending
 rules, and catch anything SCS would reject before uploading.
@@ -105,17 +106,24 @@ rebuilding does the same job.
 
 ## Part 3: share on the SolidCraft Workshop
 
-- Before publishing, check SCS's terms on redistributing their spec data.
-- Credit them in the pack's `sources`.
-- The Workshop (<https://workshop.solidcraft.io>, RFC 0017) indexes GitHub releases, so this repo
-  would need to become public, or a separate public repo would hold the pack and plugin.
+- **Terms check, done 2026-12-02:** SendCutSend's Terms of Service
+  (<https://sendcutsend.com/terms-of-service>) have no clause restricting reuse of their site data.
+  They publish the specs and catalog JSON openly at app.sendcutsend.com, linked from
+  <https://sendcutsend.com/llms.txt>, and the specs file's own `_meta.description` says "Use this
+  for design validation and manufacturability checks". So the data may be bundled and
+  redistributed here.
+- The pack's `sources` and the README credit SendCutSend and give the specs date. The README also
+  says the data belongs to SendCutSend and may be out of date.
+- The Workshop (<https://workshop.solidcraft.io>, RFC 0017) indexes GitHub releases. The repo is now
+  public with a release, so it is **ready to publish**. Remaining step for Lucas: sign in on
+  workshop.solidcraft.io with GitHub and submit `luwi8011/solidcraft-sendcutsend`.
 
 ## Phases
 
 1. Rule pack and update script; Lucas imports it. Usable right away. **Built**; see README.md.
 2. Panel: material table, Apply to body, density. **Built** (plugin 0.1.0).
 3. Check for SendCutSend and Export, with test parts. **Built** (plugin 0.2.0).
-4. Workshop publishing, once the terms check is done.
+4. Workshop publishing: the terms check is done and the repo is public; waiting for Lucas to sign in.
 
 ## Later, not planned
 
