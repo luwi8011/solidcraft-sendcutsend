@@ -61,7 +61,7 @@ const dir = await mkdtemp(join(tmpdir(), 'scs-release-'));
 try {
   const notesFile = join(dir, 'notes.md');
   await writeFile(notesFile, notes);
-  const cmd = ['release', 'create', tag, `${asset}#sendcutsend.zip`, `${pack}#sendcutsend.sheet-rules.json`, '--title', `SendCutSend for SolidCraft ${PLUGIN_VERSION}`, '--notes-file', notesFile, '--target', head, '--latest'];
+  const cmd = ['release', 'create', tag, asset, pack, '--title', `SendCutSend for SolidCraft ${PLUGIN_VERSION}`, '--notes-file', notesFile, '--target', head, '--latest'];
   if (args.has('--dry-run')) console.log(`gh ${cmd.join(' ')}`);
   else console.log(sh('gh', cmd).trim());
 } finally {

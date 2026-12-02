@@ -1,6 +1,8 @@
 // SendCutSend specs + catalog -> the compact material table the SolidCraft plugin bundles
-// (plugin/sendcutsend-src/data/materials.json). Lengths stay in inches, as SendCutSend gives them.
-import { ruleName } from './pack.mjs';
+// (plugin/sendcutsend-src/data/materials.json). Lengths stay in inches, as SendCutSend gives them;
+// each material's `look` (a SolidCraft appearance or colour) and `physical_card` (SolidCraft's
+// schema-1 engineering card, in SI) are ready to pass to `material.create`.
+import { ruleName, SPECS_URL } from './pack.mjs';
 
 export const CATALOG_URL = 'https://app.sendcutsend.com/sendcutsend-catalog.json';
 const LB_FT3_TO_G_CM3 = 0.0160184634;
@@ -18,6 +20,107 @@ const size = (s) => {
 export function densityGcm3(s) {
   const m = /^\s*([\d.]+)\s*(?:\([^)]*\))?\s*lb\/ft\^3\s*$/.exec(String(s ?? ''));
   return m ? Math.round(Number(m[1]) * LB_FT3_TO_G_CM3 * 10000) / 10000 : null;
+}
+
+const KSI = 6894757.29, PSI = 6894.75729, BTU_H_FT_F = 1.73073467, LB_FT3_TO_KG_M3 = 16.0184634;
+
+/**
+ * A SendCutSend property ("34 ksi", "77-150 ksi", "16000 - 18000 ksi", "4600 psi") as
+ * {low, high} in the unit's base (Pa for ksi/psi, W/(m K) for BTU/h-ft °F); null when unreadable
+ * ("N/A", "~200 ksi hardened, ~100 ksi annealed").
+ */
+export function quantity(s) {
+  const m = /^\s*(\d*\.?\d+)\s*(?:[-–]\s*(\d*\.?\d+))?\s*(ksi|psi|BTU\/h-ft °F|BTU\/\(h·ft·°F\))?\s*$/i.exec(String(s ?? ''));
+  if (!m) return null;
+  const unit = (m[3] ?? '').toLowerCase();
+  const scale = unit === 'ksi' ? KSI : unit === 'psi' ? PSI : unit.startsWith('btu') ? BTU_H_FT_F : 1;
+  const low = Number(m[1]) * scale, high = Number(m[2] ?? m[1]) * scale;
+  return Number.isFinite(low) && Number.isFinite(high) && low > 0 && high >= low ? { low, high, range: m[2] !== undefined, text: s.trim() } : null;
+}
+
+const FAMILY = { Metals: 'metal', Plastics: 'polymer', 'Wood and MDF': 'wood' };
+
+/**
+ * SolidCraft's engineering card for a SendCutSend material, from their specs: density, isotropic
+ * elasticity (E and Poisson's ratio), ultimate tensile, yield and shear strength, and thermal
+ * conductivity. A range keeps its lower bound for strengths and its middle for E and conductivity,
+ * and says so in the property's `state`. Unreadable or out-of-range values are left out; null
+ * when nothing is known.
+ */
+export function physicalCard(m, c, generatedAt) {
+  const p = m.material_properties ?? {};
+  const treatment = p.heat_treatment_process && p.heat_treatment_process !== 'N/A' ? `, ${p.heat_treatment_process}` : '';
+  const state = (q, how) => `SendCutSend ${m.name}${treatment}${q?.range ? `; listed as ${q.text}, ${how} used` : ''}`.slice(0, 1024);
+  const properties = [];
+  const add = (data, q, how) => properties.push({ data, source_id: 'scs-specs', conditions: { state: state(q, how) } });
+  const density = /^\s*([\d.]+)/.exec(String(p.density ?? ''));
+  if (density && /lb\/ft\^3/.test(p.density)) add({ kind: 'density', kg_m3: Math.round(Number(density[1]) * LB_FT3_TO_KG_M3 * 1000) / 1000 });
+  const e = quantity(p.elastic_modulus), nu = num(p.poissons_ratio);
+  if (e && nu !== null && nu > -1 && nu < 0.5) {
+    add({ kind: 'elasticity', model: { symmetry: 'isotropic', young_modulus_pa: Math.round((e.low + e.high) / 2), poisson_ratio: nu } }, e, 'the middle');
+  }
+  for (const [kind, key] of [['tensile_strength', 'tensile_strength_ultimate'], ['yield_strength', 'tensile_strength_yield'], ['shear_strength', 'shear_strength']]) {
+    const q = quantity(p[key]);
+    if (q && /si$/i.test(q.text)) add({ kind, pa: Math.round(q.low) }, q, 'the lower bound');
+  }
+  const k = quantity(p.thermal_conductivity);
+  if (k && /btu/i.test(k.text)) {
+    const w = Math.round(((k.low + k.high) / 2) * 1000) / 1000;
+    add({ kind: 'thermal_conductivity', w_m_k: [w, w, w], axes: 'material123' }, k, 'the middle');
+  }
+  if (!properties.length) return null;
+  return {
+    schema_version: 1,
+    designation: `SendCutSend ${m.name}`.slice(0, 256),
+    family: FAMILY[c.group] ?? 'other',
+    sources: [{ id: 'scs-specs', title: `SendCutSend engineering specs, generated ${generatedAt}`, kind: 'public_reference', reference: SPECS_URL }],
+    properties,
+  };
+}
+
+// SolidCraft appearances (appearance.library) by SendCutSend category; a colour where none fits.
+const CATEGORY_LOOK = {
+  Aluminum: { appearance: 'Aluminum - Satin PBR' },
+  'Stainless Steel': { appearance: 'Metal - Soft Satin Stainless' },
+  Steel: { appearance: 'Steel - Satin PBR' },
+  Brass: { appearance: 'Metal - Champagne Satin Brass' },
+  Copper: { appearance: 'Copper - Clean PBR' },
+  Titanium: { appearance: 'Metal - Matte Gray Titanium' },
+  'Carbon fiber plate': { appearance: 'Plastic - Matte Black TPU' },
+  'G-10 (FR-4 Grade)': { appearance: 'Plastic - Matte Black TPU' },
+  'Phenolic (Micarta)': { color: '#8a6a3d' },
+  'Delrin (Acetal)': { appearance: 'Plastic - Warm White ABS' },
+  'Baltic Birch Plywood': { appearance: 'Wood - Cream Birch Uniform Preview' },
+  MDF: { color: '#b08d5a' },
+  HARDBOARD: { color: '#6b4f32' },
+  CHIPBOARD: { appearance: 'Wood - Honey Oak Uniform Preview' },
+  'Rubberized cork gasket': { appearance: 'Wood - Honey Oak Uniform Preview' },
+  'Garlock Blue Gard 3200': { color: '#2c5aa0' },
+  'Neoprene Rubber': { appearance: 'Rubber - Black' },
+  'Neoprene Rubber Fabric-Reinforced': { appearance: 'Rubber - Black' },
+  'Nitrile (NBR) Rubber': { appearance: 'Rubber - Black' },
+  'Viton (FKM) Rubber': { appearance: 'Rubber - Black' },
+  'VHB Tape': { appearance: 'Plastic - Opaque Graphite PC' },
+  Polyethylene: { appearance: 'Plastic - Opaque Natural HDPE' },
+};
+// Colour words in a material's name, for plastics and painted panels (ACM, acrylic, HDPE, …).
+const NAME_LOOK = [
+  [/mirror/i, { appearance: 'Metal - Cool Reflective Silver' }],
+  [/clear/i, { appearance: 'Glass - Clear' }],
+  [/brushed/i, { appearance: 'Aluminum - Satin PBR' }],
+  [/black/i, { appearance: 'Plastic - Black POM' }],
+  [/white/i, { appearance: 'Plastic - Warm White ABS' }],
+  [/dark gr[ae]y/i, { color: '#4a4d52' }],
+  [/light gr[ae]y/i, { color: '#b9bcc0' }],
+  [/red/i, { color: '#c0392b' }],
+  [/blue/i, { color: '#2c5aa0' }],
+  [/green/i, { color: '#2e8b57' }],
+  [/yellow/i, { color: '#f1c40f' }],
+];
+
+/** The look a SendCutSend material gets: its category's, else a colour word in its name, else a grey plastic. */
+export function look(m, c) {
+  return CATEGORY_LOOK[c.category] ?? NAME_LOOK.find(([re]) => re.test(m.name))?.[1] ?? { appearance: 'Plastic - Opaque Graphite PC' };
 }
 
 export function toPluginData(specs, catalog) {
@@ -54,6 +157,8 @@ export function toPluginData(specs, catalog) {
       thickness: g.thickness,
       gauge: g.gauge && g.gauge !== 'N/A' ? g.gauge : null,
       density_g_cm3: densityGcm3(m.material_properties?.density),
+      look: look(m, c),
+      physical_card: physicalCard(m, c, specs._meta.generated_at),
       bend,
       cut: {
         process: cut.cutting_process ?? null,
