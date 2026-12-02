@@ -1,6 +1,7 @@
 # Plan: SendCutSend for SolidCraft
 
-Status: **planning** (2026-12-02). Nothing is built yet.
+Status: **phase 1 built** (2026-12-02): rule pack, update script, tests and the headless SolidCraft check.
+It still needs a first import in the desktop app. Phases 2–4 aren't started.
 
 Goal: design sheet metal parts in SolidCraft with SendCutSend's (SCS) real materials and bending
 rules, and catch anything SCS would reject before uploading.
@@ -108,7 +109,7 @@ The McMaster companion app may refresh that file later (optional; see the sister
 
 ## Phases
 
-1. Rule pack and update script; Lucas imports it. Usable right away.
+1. Rule pack and update script; Lucas imports it. Usable right away. **Built**; see README.md.
 2. Panel: material table, Apply to body, density.
 3. Check for SendCutSend and Export, with test parts.
 4. Workshop publishing, once the terms check is done.

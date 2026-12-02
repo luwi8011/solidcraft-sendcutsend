@@ -1,0 +1,12 @@
+{
+  "name": "solidcraft-sendcutsend",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "update": "node scripts/make-pack.mjs --fetch",
+    "build": "node scripts/make-pack.mjs",
+    "test": "node --test",
+    "check:solidcraft": "node scripts/check-in-solidcraft.mjs"
+  }
+}

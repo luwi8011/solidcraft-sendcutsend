@@ -1,0 +1,830 @@
+{
+  "format": "solidcraft-sheet-rules",
+  "version": 1,
+  "name": "SendCutSend bending rules (2026-12-01)",
+  "note": "SendCutSend's bending specs for every bendable material and thickness, from their engineering specs file generated 2026-12-01T19:47:07.577579Z. Thickness, K-factor, bend radius (their effective radius; SendCutSend does not bend to custom radii) and bend relief depth are SendCutSend's own. Flange, bend angle and part size limits are not part of a rule: check them against SendCutSend's bending guidelines.",
+  "sources": [
+    {
+      "id": "scs-specs",
+      "title": "SendCutSend engineering specs JSON, generated 2026-12-01T19:47:07.577579Z",
+      "url": "https://app.sendcutsend.com/sendcutsend-specs.json"
+    },
+    {
+      "id": "scs-5052-aluminum",
+      "title": "SendCutSend 5052 H32 Aluminum material page",
+      "url": "https://sendcutsend.com/materials/5052-aluminum/"
+    },
+    {
+      "id": "scs-brass",
+      "title": "SendCutSend Brass material page",
+      "url": "https://sendcutsend.com/materials/brass/"
+    },
+    {
+      "id": "scs-copper",
+      "title": "SendCutSend Copper material page",
+      "url": "https://sendcutsend.com/materials/copper/"
+    },
+    {
+      "id": "scs-4130-chromoly",
+      "title": "SendCutSend 4130 Chromoly material page",
+      "url": "https://sendcutsend.com/materials/4130-chromoly/"
+    },
+    {
+      "id": "scs-mild-steel",
+      "title": "SendCutSend A36/1008 Mild Steel material page",
+      "url": "https://sendcutsend.com/materials/mild-steel/"
+    },
+    {
+      "id": "scs-g90-steel",
+      "title": "SendCutSend G90 Galvanized material page",
+      "url": "https://sendcutsend.com/materials/g90-steel/"
+    },
+    {
+      "id": "scs-polycarbonate",
+      "title": "SendCutSend Polycarbonate-Black material page",
+      "url": "https://sendcutsend.com/materials/polycarbonate/"
+    },
+    {
+      "id": "scs-stainless-steel",
+      "title": "SendCutSend Stainless Steel (304 series) material page",
+      "url": "https://sendcutsend.com/materials/stainless-steel/"
+    },
+    {
+      "id": "scs-stainless-steel-316",
+      "title": "SendCutSend Stainless Steel (316 series) material page",
+      "url": "https://sendcutsend.com/materials/stainless-steel-316/"
+    },
+    {
+      "id": "scs-titanium-cp2",
+      "title": "SendCutSend Grade 2 Titanium material page",
+      "url": "https://sendcutsend.com/materials/titanium-cp2/"
+    },
+    {
+      "id": "scs-bending",
+      "title": "SendCutSend bending guidelines",
+      "url": "https://sendcutsend.com/services/cnc-bending/#guidelines"
+    }
+  ],
+  "rules": [
+    {
+      "name": "SCS 5052 H32 Aluminum 0.040 in (18 ga)",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.040 in",
+      "k_factor": "0.45",
+      "bend_radius": "0.024 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.084 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.063 in (14 ga)",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.063 in",
+      "k_factor": "0.42",
+      "bend_radius": "0.035 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "gauge": "14 ga",
+      "relief_depth": "0.118 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.080 in (12 ga)",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.080 in",
+      "k_factor": "0.48",
+      "bend_radius": "0.038 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "gauge": "12 ga",
+      "relief_depth": "0.150 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.090 in (11 ga)",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.090 in",
+      "k_factor": "0.37",
+      "bend_radius": "0.032 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "gauge": "11 ga",
+      "relief_depth": "0.142 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.100 in (10 ga)",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.100 in",
+      "k_factor": "0.4",
+      "bend_radius": "0.125 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "gauge": "10 ga",
+      "relief_depth": "0.245 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.125 in (8 ga)",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.125 in",
+      "k_factor": "0.44",
+      "bend_radius": "0.125 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "gauge": "8 ga",
+      "relief_depth": "0.270 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.187 in",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.187 in",
+      "k_factor": "0.43",
+      "bend_radius": "0.25 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "relief_depth": "0.457 in"
+    },
+    {
+      "name": "SCS 5052 H32 Aluminum 0.250 in",
+      "material": "5052 H32 Aluminum",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.42",
+      "bend_radius": "0.25 in",
+      "source": [
+        "scs-specs",
+        "scs-5052-aluminum"
+      ],
+      "relief_depth": "0.520 in"
+    },
+    {
+      "name": "SCS Brass 0.040 in (18 ga)",
+      "material": "Brass",
+      "chart": "SendCutSend",
+      "thickness": "0.040 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.04 in",
+      "source": [
+        "scs-specs",
+        "scs-brass"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.100 in"
+    },
+    {
+      "name": "SCS Brass 0.063 in (14 ga)",
+      "material": "Brass",
+      "chart": "SendCutSend",
+      "thickness": "0.063 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.04 in",
+      "source": [
+        "scs-specs",
+        "scs-brass"
+      ],
+      "gauge": "14 ga",
+      "relief_depth": "0.123 in"
+    },
+    {
+      "name": "SCS Brass 0.125 in (8 ga)",
+      "material": "Brass",
+      "chart": "SendCutSend",
+      "thickness": "0.125 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.06 in",
+      "source": [
+        "scs-specs",
+        "scs-brass"
+      ],
+      "gauge": "8 ga",
+      "relief_depth": "0.205 in"
+    },
+    {
+      "name": "SCS Brass 0.187 in",
+      "material": "Brass",
+      "chart": "SendCutSend",
+      "thickness": "0.187 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.095 in",
+      "source": [
+        "scs-specs",
+        "scs-brass"
+      ],
+      "relief_depth": "0.302 in"
+    },
+    {
+      "name": "SCS Brass 0.250 in",
+      "material": "Brass",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.13 in",
+      "source": [
+        "scs-specs",
+        "scs-brass"
+      ],
+      "relief_depth": "0.400 in"
+    },
+    {
+      "name": "SCS Copper 0.032 in (18 ga)",
+      "material": "Copper",
+      "chart": "SendCutSend",
+      "thickness": "0.032 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.052 in",
+      "source": [
+        "scs-specs",
+        "scs-copper"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.112 in"
+    },
+    {
+      "name": "SCS Copper 0.040 in (18 ga)",
+      "material": "Copper",
+      "chart": "SendCutSend",
+      "thickness": "0.040 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.052 in",
+      "source": [
+        "scs-specs",
+        "scs-copper"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.112 in"
+    },
+    {
+      "name": "SCS Copper 0.063 in (16 ga)",
+      "material": "Copper",
+      "chart": "SendCutSend",
+      "thickness": "0.063 in",
+      "k_factor": "0.35",
+      "bend_radius": "0.024 in",
+      "source": [
+        "scs-specs",
+        "scs-copper"
+      ],
+      "gauge": "16 ga",
+      "relief_depth": "0.107 in"
+    },
+    {
+      "name": "SCS Copper 0.125 in (11 ga)",
+      "material": "Copper",
+      "chart": "SendCutSend",
+      "thickness": "0.125 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.05 in",
+      "source": [
+        "scs-specs",
+        "scs-copper"
+      ],
+      "gauge": "11 ga",
+      "relief_depth": "0.195 in"
+    },
+    {
+      "name": "SCS Copper 0.187 in",
+      "material": "Copper",
+      "chart": "SendCutSend",
+      "thickness": "0.187 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.118 in",
+      "source": [
+        "scs-specs",
+        "scs-copper"
+      ],
+      "relief_depth": "0.305 in"
+    },
+    {
+      "name": "SCS Copper 0.250 in",
+      "material": "Copper",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.14 in",
+      "source": [
+        "scs-specs",
+        "scs-copper"
+      ],
+      "relief_depth": "0.405 in"
+    },
+    {
+      "name": "SCS 4130 Chromoly 0.050 in",
+      "material": "4130 Chromoly",
+      "chart": "SendCutSend",
+      "thickness": "0.050 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.05 in",
+      "source": [
+        "scs-specs",
+        "scs-4130-chromoly"
+      ],
+      "relief_depth": "0.120 in"
+    },
+    {
+      "name": "SCS 4130 Chromoly 0.063 in",
+      "material": "4130 Chromoly",
+      "chart": "SendCutSend",
+      "thickness": "0.063 in",
+      "k_factor": "0.41",
+      "bend_radius": "0.05 in",
+      "source": [
+        "scs-specs",
+        "scs-4130-chromoly"
+      ],
+      "relief_depth": "0.133 in"
+    },
+    {
+      "name": "SCS 4130 Chromoly 0.125 in",
+      "material": "4130 Chromoly",
+      "chart": "SendCutSend",
+      "thickness": "0.125 in",
+      "k_factor": "0.43",
+      "bend_radius": "0.09 in",
+      "source": [
+        "scs-specs",
+        "scs-4130-chromoly"
+      ],
+      "relief_depth": "0.235 in"
+    },
+    {
+      "name": "SCS 4130 Chromoly 0.190 in",
+      "material": "4130 Chromoly",
+      "chart": "SendCutSend",
+      "thickness": "0.190 in",
+      "k_factor": "0.37",
+      "bend_radius": "0.125 in",
+      "source": [
+        "scs-specs",
+        "scs-4130-chromoly"
+      ],
+      "relief_depth": "0.335 in"
+    },
+    {
+      "name": "SCS 4130 Chromoly 0.250 in",
+      "material": "4130 Chromoly",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.17 in",
+      "source": [
+        "scs-specs",
+        "scs-4130-chromoly"
+      ],
+      "relief_depth": "0.440 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.030 in (22 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.030 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.045 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "22 ga",
+      "relief_depth": "0.095 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.048 in (18 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.048 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.048 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.113 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.059 in (16 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.059 in",
+      "k_factor": "0.4",
+      "bend_radius": "0.063 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "16 ga",
+      "relief_depth": "0.142 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.074 in (14 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.074 in",
+      "k_factor": "0.4",
+      "bend_radius": "0.063 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "14 ga",
+      "relief_depth": "0.157 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.104 in (12 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.104 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.063 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "12 ga",
+      "relief_depth": "0.187 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.119 in (11 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.119 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.063 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "11 ga",
+      "relief_depth": "0.202 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.135 in (10 ga)",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.135 in",
+      "k_factor": "0.32",
+      "bend_radius": "0.1 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "gauge": "10 ga",
+      "relief_depth": "0.255 in"
+    },
+    {
+      "name": "SCS G90 Galvanized 0.030 in (22 ga)",
+      "material": "G90 Galvanized",
+      "chart": "SendCutSend",
+      "thickness": "0.030 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.045 in",
+      "source": [
+        "scs-specs",
+        "scs-g90-steel"
+      ],
+      "gauge": "22 ga",
+      "relief_depth": "0.095 in"
+    },
+    {
+      "name": "SCS G90 Galvanized 0.048 in (18 ga)",
+      "material": "G90 Galvanized",
+      "chart": "SendCutSend",
+      "thickness": "0.048 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.045 in",
+      "source": [
+        "scs-specs",
+        "scs-g90-steel"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.113 in"
+    },
+    {
+      "name": "SCS G90 Galvanized 0.059 in (16 ga)",
+      "material": "G90 Galvanized",
+      "chart": "SendCutSend",
+      "thickness": "0.059 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.063 in",
+      "source": [
+        "scs-specs",
+        "scs-g90-steel"
+      ],
+      "gauge": "16 ga",
+      "relief_depth": "0.142 in"
+    },
+    {
+      "name": "SCS G90 Galvanized 0.074 in (14 ga)",
+      "material": "G90 Galvanized",
+      "chart": "SendCutSend",
+      "thickness": "0.074 in",
+      "k_factor": "0.4",
+      "bend_radius": "0.063 in",
+      "source": [
+        "scs-specs",
+        "scs-g90-steel"
+      ],
+      "gauge": "14 ga",
+      "relief_depth": "0.157 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.188 in",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.188 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.125 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "relief_depth": "0.332 in"
+    },
+    {
+      "name": "SCS A36/1008 Mild Steel 0.250 in",
+      "material": "A36/1008 Mild Steel",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.15 in",
+      "source": [
+        "scs-specs",
+        "scs-mild-steel"
+      ],
+      "relief_depth": "0.420 in"
+    },
+    {
+      "name": "SCS Polycarbonate-Black 0.118 in",
+      "material": "Polycarbonate-Black",
+      "chart": "SendCutSend",
+      "thickness": "0.118 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.04 in",
+      "source": [
+        "scs-specs",
+        "scs-polycarbonate"
+      ],
+      "relief_depth": "0.178 in"
+    },
+    {
+      "name": "SCS Polycarbonate-Black 0.177 in",
+      "material": "Polycarbonate-Black",
+      "chart": "SendCutSend",
+      "thickness": "0.177 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.085 in",
+      "source": [
+        "scs-specs",
+        "scs-polycarbonate"
+      ],
+      "relief_depth": "0.282 in"
+    },
+    {
+      "name": "SCS Polycarbonate-Black 0.220 in",
+      "material": "Polycarbonate-Black",
+      "chart": "SendCutSend",
+      "thickness": "0.220 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.1 in",
+      "source": [
+        "scs-specs",
+        "scs-polycarbonate"
+      ],
+      "relief_depth": "0.340 in"
+    },
+    {
+      "name": "SCS Polycarbonate-Clear 0.118 in",
+      "material": "Polycarbonate-Clear",
+      "chart": "SendCutSend",
+      "thickness": "0.118 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.04 in",
+      "source": [
+        "scs-specs",
+        "scs-polycarbonate"
+      ],
+      "relief_depth": "0.178 in"
+    },
+    {
+      "name": "SCS Polycarbonate-Clear 0.177 in",
+      "material": "Polycarbonate-Clear",
+      "chart": "SendCutSend",
+      "thickness": "0.177 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.085 in",
+      "source": [
+        "scs-specs",
+        "scs-polycarbonate"
+      ],
+      "relief_depth": "0.282 in"
+    },
+    {
+      "name": "SCS Polycarbonate-Clear 0.220 in",
+      "material": "Polycarbonate-Clear",
+      "chart": "SendCutSend",
+      "thickness": "0.220 in",
+      "k_factor": "0.33",
+      "bend_radius": "0.1 in",
+      "source": [
+        "scs-specs",
+        "scs-polycarbonate"
+      ],
+      "relief_depth": "0.340 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.030 in (22 ga)",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.030 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.08 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "gauge": "22 ga",
+      "relief_depth": "0.130 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.048 in (18 ga)",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.048 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.08 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "gauge": "18 ga",
+      "relief_depth": "0.148 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.060 in (16 ga)",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.060 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.07 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "gauge": "16 ga",
+      "relief_depth": "0.150 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.074 in (14 ga)",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.074 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.075 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "gauge": "14 ga",
+      "relief_depth": "0.169 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.100 in (12 ga)",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.100 in",
+      "k_factor": "0.36",
+      "bend_radius": "0.187 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "gauge": "12 ga",
+      "relief_depth": "0.307 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.125 in (11 ga)",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.125 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.15 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "gauge": "11 ga",
+      "relief_depth": "0.295 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.187 in",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.187 in",
+      "k_factor": "0.35",
+      "bend_radius": "0.13 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "relief_depth": "0.337 in"
+    },
+    {
+      "name": "SCS Stainless Steel (304 series) 0.250 in",
+      "material": "Stainless Steel (304 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.225 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel"
+      ],
+      "relief_depth": "0.495 in"
+    },
+    {
+      "name": "SCS Stainless Steel (316 series) 0.060 in (16 ga)",
+      "material": "Stainless Steel (316 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.060 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.07 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel-316"
+      ],
+      "gauge": "16 ga",
+      "relief_depth": "0.118 in"
+    },
+    {
+      "name": "SCS Stainless Steel (316 series) 0.125 in (11 ga)",
+      "material": "Stainless Steel (316 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.125 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.15 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel-316"
+      ],
+      "gauge": "11 ga",
+      "relief_depth": "0.295 in"
+    },
+    {
+      "name": "SCS Stainless Steel (316 series) 0.187 in",
+      "material": "Stainless Steel (316 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.187 in",
+      "k_factor": "0.35",
+      "bend_radius": "0.13 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel-316"
+      ],
+      "relief_depth": "0.337 in"
+    },
+    {
+      "name": "SCS Stainless Steel (316 series) 0.250 in",
+      "material": "Stainless Steel (316 series)",
+      "chart": "SendCutSend",
+      "thickness": "0.250 in",
+      "k_factor": "0.34",
+      "bend_radius": "0.225 in",
+      "source": [
+        "scs-specs",
+        "scs-stainless-steel-316"
+      ],
+      "relief_depth": "0.495 in"
+    },
+    {
+      "name": "SCS Grade 2 Titanium 0.040 in",
+      "material": "Grade 2 Titanium",
+      "chart": "SendCutSend",
+      "thickness": "0.040 in",
+      "k_factor": "0.38",
+      "bend_radius": "0.045 in",
+      "source": [
+        "scs-specs",
+        "scs-titanium-cp2"
+      ],
+      "relief_depth": "0.105 in"
+    }
+  ]
+}
