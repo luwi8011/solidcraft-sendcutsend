@@ -2,12 +2,14 @@
 //! Apply to body / Use for new sheet metal, which set the material's sheet metal rule and its
 //! physical material (density). Data: SendCutSend's specs and catalog, bundled at build time.
 
+pub mod check;
 pub mod data;
 
 #[cfg(target_arch = "wasm32")]
 mod plugin {
     wit_bindgen::generate!({ path: "wit", world: "panel-plugin" });
 
+    use crate::check::{self, Outcome};
     use crate::data::{self, DEFAULT_FILTER, FILTERS, Material};
     use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
     use craft::plugin::ui::{
@@ -64,6 +66,19 @@ mod plugin {
                     json!({"material": m.sku, "rule": name, "active": true})
                 }
                 "apply" => apply(&data, &params)?,
+                // Check body… / Export for SendCutSend…: open the form with a body field, which
+                // starts with the viewport's selected body; Check also takes the table's material.
+                "check-pick" => {
+                    let material = params["row"].as_str().unwrap_or("auto");
+                    forms::open("check", &json!({"material": material}).to_string())?;
+                    json!({"material": material})
+                }
+                "export-pick" => {
+                    forms::open("export", "{}")?;
+                    json!({})
+                }
+                "check" => run_check(&data, &params)?,
+                "export" => export(&data, &params)?,
                 _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
             };
             Ok(reply.to_string())
@@ -195,6 +210,105 @@ mod plugin {
         ui::set_data(PANEL, &[Datum { path: "/status/message".into(), value: Cell::Text(message.into()) }])
     }
 
+    fn flat_pattern(body: &str) -> Result<Value, PluginError> {
+        run_json("sheet.flat_pattern", json!({"body": body}))
+    }
+
+    fn fail_count(rows: &[check::Row]) -> usize {
+        rows.iter().filter(|r| r.result == Outcome::Fail).count()
+    }
+
+    fn run_check(data: &data::Data, params: &Value) -> Result<Value, PluginError> {
+        let body = data::body_name(&params["body"]).ok_or_else(|| invalid("body", "pick the body to check"))?;
+        let flat = flat_pattern(&body)?;
+        let m = resolve_material(data, params, &body, &flat)?;
+        let rows = check::check(m, &flat);
+        show_checks(&rows)?;
+        let failed: Vec<&str> = rows.iter().filter(|r| r.result == Outcome::Fail).map(|r| r.check.as_str()).collect();
+        let message = match failed.len() {
+            0 => format!("{body} passes every check for {}.", m.label()),
+            n => format!("{body}: {n} check(s) fail for {}: {}.", m.label(), failed.join(", ")),
+        };
+        status(&message)?;
+        Ok(json!({"body": body, "material": m.sku, "passed": failed.is_empty(), "failed": failed, "checks": rows}))
+    }
+
+    /// The SendCutSend material to check against: the one asked for; else the one whose rule the
+    /// body uses; else its physical material ("SCS <name>", from Apply) at the body's thickness.
+    fn resolve_material<'a>(data: &'a data::Data, params: &Value, body: &str, flat: &Value) -> Result<&'a Material, PluginError> {
+        if let Some(sku) = params["material"].as_str().filter(|s| !s.is_empty() && *s != "auto") {
+            return data.find(sku).ok_or_else(|| invalid("material", format!("no SendCutSend material `{sku}`")));
+        }
+        let rule = flat["rule"].as_str().unwrap_or_default();
+        if let Some(m) = data.materials.iter().find(|m| m.bend.as_ref().is_some_and(|b| b.rule == rule)) {
+            return Ok(m);
+        }
+        let measure = run_json("inspect.measure", json!({"bodies": [body]}))?;
+        let physical = measure["bodies"][0]["material"].as_str().unwrap_or_default();
+        let thickness = flat["thickness"].as_f64().unwrap_or(0.0) / 25.4;
+        let same = |m: &&Material| m.thickness.parse::<f64>().is_ok_and(|t| (t - thickness).abs() <= 0.0015);
+        let found = physical.strip_prefix("SCS ").and_then(|name| data.materials.iter().filter(|m| m.name == name).find(same));
+        found.ok_or_else(|| {
+            let why = format!("{body}'s rule `{rule}` and material `{physical}` aren't SendCutSend's at this thickness; pick the material to check against");
+            invalid("material", why)
+        })
+    }
+
+    /// Write the file SendCutSend takes for `body` into the granted exports folder: a STEP of a
+    /// bent part (they unfold it), a DXF in inches of a flat one. The check runs too.
+    fn export(data: &data::Data, params: &Value) -> Result<Value, PluginError> {
+        let body = data::body_name(&params["body"]).ok_or_else(|| invalid("body", "pick the body to export"))?;
+        let flat = flat_pattern(&body)?;
+        let bent = flat["bends"].as_array().is_some_and(|b| !b.is_empty());
+        let stem: String = body.chars().map(|c| if c.is_ascii_alphanumeric() || "-_ ".contains(c) { c } else { '_' }).collect();
+        let format = if bent { "step" } else { "dxf" };
+        let file = format!("{stem}.{format}");
+        let path = format!("grant:exports/{file}");
+        let reply = if bent {
+            run_json("file.export_step", json!({"path": path, "bodies": [body]}))?
+        } else {
+            run_json("sheet.export_dxf", json!({"body": body, "path": path, "units": "inches", "bend_lines": false, "markings": false}))?
+        };
+        let written = reply["path"].as_str().unwrap_or(&file).to_string();
+        let checked = resolve_material(data, &json!({}), &body, &flat).ok().map(|m| (m, check::check(m, &flat)));
+        let summary = match &checked {
+            Some((m, rows)) => {
+                show_checks(rows)?;
+                match fail_count(rows) {
+                    0 => format!("passes every check for {}", m.label()),
+                    n => format!("{n} check(s) fail for {}", m.label()),
+                }
+            }
+            None => "not checked: its rule and material aren't SendCutSend's".to_string(),
+        };
+        status(&format!("Wrote {written}; {summary}."))?;
+        let material = checked.as_ref().map(|(m, _)| m.sku.clone());
+        let passed = checked.as_ref().map(|(_, rows)| check::passed(rows));
+        Ok(json!({"body": body, "file": file, "path": written, "format": format, "material": material, "passed": passed}))
+    }
+
+    fn show_checks(rows: &[check::Row]) -> Result<(), PluginError> {
+        let mut cells = Vec::new();
+        for (i, r) in rows.iter().enumerate() {
+            let result = match r.result {
+                Outcome::Pass => "pass",
+                Outcome::Fail => "FAIL",
+                Outcome::Info => "info",
+            };
+            let values = [("id", format!("c{i}")), ("check", r.check.clone()), ("result", result.to_string()), ("value", r.value.clone()), ("limit", r.limit.clone())];
+            for (key, value) in values {
+                cells.push(Datum { path: format!("/checks/{i}/{key}"), value: Cell::Text(value) });
+            }
+        }
+        // Blank the rows a longer earlier check left past this one's last.
+        for i in rows.len()..rows.len() + 40 {
+            for key in ["id", "check", "result", "value", "limit"] {
+                cells.push(Datum { path: format!("/checks/{i}/{key}"), value: Cell::None });
+            }
+        }
+        ui::set_data(PANEL, &cells)
+    }
+
     impl exports::craft::plugin::ui_provider::Guest for Plugin {
         /// The same panel as `runtime.ui` in plugin.json.
         fn describe() -> Declarations {
@@ -223,17 +337,28 @@ mod plugin {
                 on_select: None,
                 on_edit: Some("pick".into()),
             };
+            let checks = TableSpec {
+                bind: "/checks".into(),
+                row_id: "id".into(),
+                columns: vec![column("check", "Check", None), column("result", "Result", None), column("value", "Part", None), column("limit", "SendCutSend", None)],
+                select: SelectionMode::None,
+                on_select: None,
+                on_edit: None,
+            };
             let nodes = vec![
-                Node { widget: Widget::Group(vec![1, 2, 3, 4]) },
+                Node { widget: Widget::Group(vec![1, 2, 3, 4, 5]) },
                 Node { widget: Widget::Form(FormSpec { bind: "/filter".into(), fields: vec![show] }) },
                 Node {
                     widget: Widget::Toolbar(vec![
                         button("Apply to body…", "pick"),
                         button("Use for new sheet metal", "use"),
+                        button("Check body…", "check-pick"),
+                        button("Export for SendCutSend…", "export-pick"),
                         button("Refresh", "refresh"),
                     ]),
                 },
                 Node { widget: Widget::Table(table) },
+                Node { widget: Widget::Table(checks) },
                 Node { widget: Widget::Form(FormSpec { bind: "/status".into(), fields: vec![message] }) },
             ];
             let panel = PanelSpec {

@@ -1,0 +1,2 @@
+{"entry": "check", "design": "good-bracket.sc", "params": {"body": [{"type": "body", "name": "Bracket"}]},
+ "expect": {"reply": {"result": {"material": "ALU-040", "passed": true, "failed": []}}}}

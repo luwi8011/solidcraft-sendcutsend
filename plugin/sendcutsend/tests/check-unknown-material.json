@@ -1,0 +1,1 @@
+{"entry": "check", "design": "plate.sc", "params": {"body": [{"type": "body", "name": "Plate"}]}, "expect": {"error": "invalid_input", "message": "pick the material to check against"}}

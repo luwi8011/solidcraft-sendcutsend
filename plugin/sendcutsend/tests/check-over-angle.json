@@ -1,0 +1,2 @@
+{"entry": "check", "design": "over-angle.sc", "params": {"body": [{"type": "body", "name": "Bracket"}]},
+ "expect": {"reply": {"result": {"passed": false, "failed": ["Bend 1 angle"]}}}}

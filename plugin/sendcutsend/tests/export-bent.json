@@ -1,0 +1,2 @@
+{"entry": "export", "design": "good-bracket.sc", "params": {"body": [{"type": "body", "name": "Bracket"}]},
+ "expect": {"reply": {"result": {"file": "Bracket.step", "format": "step", "material": "ALU-040", "passed": true}}, "files": ["exports/Bracket.step"]}}

@@ -1,0 +1,2 @@
+{"entry": "check", "design": "hole-near-edge.sc", "params": {"body": [{"type": "body", "name": "Plate"}]},
+ "expect": {"reply": {"result": {"passed": false, "failed": ["Cut-out to edge"]}}}}

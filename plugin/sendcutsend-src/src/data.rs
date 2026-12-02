@@ -26,16 +26,34 @@ pub struct Material {
     pub gauge: Option<String>,
     pub density_g_cm3: Option<f64>,
     pub bend: Option<Bend>,
+    pub cut: Cut,
 }
 
+/// SendCutSend's bending specs for one material and thickness. Lengths in inches, angles in degrees.
 #[derive(Deserialize)]
 pub struct Bend {
     /// The rule's name, the same as the rule pack's.
     pub rule: String,
     pub k_factor: String,
-    /// Inches.
     pub radius: String,
     pub relief_depth: Option<String>,
+    pub min_flange_before: Option<f64>,
+    pub min_flange_after: Option<f64>,
+    pub max_bend_length: Option<f64>,
+    pub min_angle: Option<f64>,
+    pub max_angle: Option<f64>,
+    /// [long side, short side] of the flat part.
+    pub min_flat: Option<[f64; 2]>,
+    pub max_flat: Option<[f64; 2]>,
+}
+
+/// SendCutSend's cutting specs. Lengths in inches; part sizes are [long side, short side].
+#[derive(Deserialize)]
+pub struct Cut {
+    pub min_part: Option<[f64; 2]>,
+    pub max_part: Option<[f64; 2]>,
+    pub min_hole: Option<f64>,
+    pub min_hole_to_edge: Option<f64>,
 }
 
 pub fn load() -> Data {

@@ -1,7 +1,9 @@
 # Plan: SendCutSend for SolidCraft
 
-Status: **phase 1 built** (2026-12-02): rule pack, update script, tests and the headless SolidCraft check.
-It still needs a first import in the desktop app. Phases 2–4 aren't started.
+Status (2026-12-02): **phases 1–3 built.** That covers the rule pack, the panel plugin with Apply to
+body and Use for new sheet metal, and Check and Export. The plugin is `dist/sendcutsend-0.2.0.zip`,
+and `solidcraft-cli plugin test` passes all 24 of its test cases. Not yet installed or tried in the
+desktop app on the laptop; Phase 4 (Workshop) isn't started.
 
 Goal: design sheet metal parts in SolidCraft with SendCutSend's (SCS) real materials and bending
 rules, and catch anything SCS would reject before uploading.
@@ -61,7 +63,7 @@ A Bun script, `scripts/make-pack.mjs`:
 | `source` | the SKU's `learn_more_url` and the specs file's `generated_at` date |
 
 - Lucas imports the pack once.
-- `bun run update` re-fetches the specs, regenerates the pack and lists what changed since the last
+- `npm run update` re-fetches the specs, regenerates the pack and lists what changed since the last
   run. The specs snapshot is committed so changes show in Git.
 
 ## Part 2: "SendCutSend" panel plugin (3–5 days)
@@ -86,9 +88,10 @@ a docked panel on the right:
   - bent parts: STEP
   - flat parts: DXF in inches (`sheet.export_dxf units: inches, bend_lines: false, markings: false`)
 
-**Data:** the plugin ships with a snapshot of the specs, rebuilt by `bun run update`. It can also
-read a newer `sendcutsend-specs.json` from a folder Lucas grants once (`Documents/SolidCraft/SendCutSend/`).
-The McMaster companion app may refresh that file later (optional; see the sister project).
+**Data (decided in phase 2):** the plugin bundles a copy of the specs and catalog. `npm run update`
+refreshes it, then `npm run build:plugin` makes a new zip to install over the old one. The plugin
+doesn't read newer specs from a folder: that would add a second folder grant at install, and
+rebuilding does the same job.
 
 **Tests:**
 - Rust unit tests for every check, run on recorded `sheet.flat_pattern` replies.
@@ -110,8 +113,8 @@ The McMaster companion app may refresh that file later (optional; see the sister
 ## Phases
 
 1. Rule pack and update script; Lucas imports it. Usable right away. **Built**; see README.md.
-2. Panel: material table, Apply to body, density.
-3. Check for SendCutSend and Export, with test parts.
+2. Panel: material table, Apply to body, density. **Built** (plugin 0.1.0).
+3. Check for SendCutSend and Export, with test parts. **Built** (plugin 0.2.0).
 4. Workshop publishing, once the terms check is done.
 
 ## Later, not planned

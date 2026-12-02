@@ -1,0 +1,2 @@
+{"entry": "check", "design": "too-small.sc", "params": {"body": [{"type": "body", "name": "Tab"}]},
+ "expect": {"reply": {"result": {"passed": false, "failed": ["Flat size (smallest)"]}}}}

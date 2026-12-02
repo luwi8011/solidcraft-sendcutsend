@@ -1,0 +1,2 @@
+{"entry": "export", "design": "hole-near-edge.sc", "params": {"body": [{"type": "body", "name": "Plate"}]},
+ "expect": {"reply": {"result": {"file": "Plate.dxf", "format": "dxf", "passed": false}}, "files": ["exports/Plate.dxf"]}}

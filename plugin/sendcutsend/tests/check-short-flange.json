@@ -1,0 +1,2 @@
+{"entry": "check", "design": "short-flange.sc", "params": {"body": [{"type": "body", "name": "Bracket"}]},
+ "expect": {"reply": {"result": {"material": "ALU-040", "passed": false, "failed": ["Bend 1 flange (flat)", "Bend 1 flange (formed)"]}}}}

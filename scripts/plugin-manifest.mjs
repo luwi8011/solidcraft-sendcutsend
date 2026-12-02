@@ -2,11 +2,12 @@
 // bundled sheet material, so the manifest is written from the same data the plugin bundles.
 // `runtime.ui` must stay the same as `describe()` in plugin/sendcutsend-src/src/lib.rs.
 
-export const PLUGIN_VERSION = '0.1.0';
+export const PLUGIN_VERSION = '0.2.0';
 export const FILTERS = ['Bendable', 'All', 'Metals', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
 
 const label = (m) => (m.gauge ? `${m.name} ${m.thickness} in (${m.gauge} ga)` : `${m.name} ${m.thickness} in`);
 const empty = { type: 'object', properties: {} };
+const bodyField = { type: 'array', title: 'Body', minItems: 1, maxItems: 1, 'x-solidcraft-selection': { version: 1, accept: ['body'] } };
 
 export function toManifest(pluginData) {
   const date = pluginData.generated_at.slice(0, 10);
@@ -15,26 +16,59 @@ export function toManifest(pluginData) {
     id: 'sendcutsend',
     name: 'SendCutSend',
     version: PLUGIN_VERSION,
-    description: `SendCutSend's sheet materials (specs of ${date}): apply a material's bending rule and density to a body, or use its rule for new sheet metal.`,
+    description: `SendCutSend's sheet materials (specs of ${date}): apply a material's bending rule and density, check a part against SendCutSend's limits, and export the file to upload.`,
     capabilities: ['commands@0.2', 'ui@0.1', 'forms@0.1', 'user-storage@0.1'],
     runtime: {
       module: 'sendcutsend.wasm',
       commands: [
         'sheet.manage_rules',
+        'sheet.flat_pattern',
+        'sheet.export_dxf',
+        'file.export_step',
         'document.inspect',
         'timeline.inspect',
         'timeline.edit',
+        'inspect.measure',
         'material.list',
         'material.create',
         'material.edit',
         'material.assign',
       ],
+      // Export writes the upload file into a folder chosen at install; both export commands are in the `file` group.
+      permissions: { command_groups: ['file'], files: [{ name: 'exports', read: true, write: true }] },
       entries: [
         { name: 'panel', effect: 'read', input_schema: empty, slots: [{ kind: 'ribbon', name: 'Sheet Metal' }] },
         { name: 'refresh', effect: 'read', input_schema: empty },
         { name: 'filter', effect: 'edit', input_schema: empty },
         { name: 'pick', effect: 'read', input_schema: empty },
         { name: 'use', effect: 'edit', input_schema: empty },
+        { name: 'check-pick', effect: 'read', input_schema: empty },
+        { name: 'export-pick', effect: 'read', input_schema: empty },
+        {
+          name: 'check',
+          // `sheet.flat_pattern` counts as an edit command, so a read entry may not call it.
+          effect: 'edit',
+          input_schema: {
+            type: 'object',
+            required: ['body'],
+            properties: {
+              body: bodyField,
+              material: {
+                type: 'string',
+                title: 'Check against',
+                default: 'auto',
+                oneOf: [{ const: 'auto', title: "The body's SendCutSend rule or material" }, ...materials],
+              },
+            },
+          },
+          slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
+        },
+        {
+          name: 'export',
+          effect: 'edit',
+          input_schema: { type: 'object', required: ['body'], properties: { body: bodyField } },
+          slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
+        },
         {
           name: 'apply',
           effect: 'edit',
@@ -43,13 +77,7 @@ export function toManifest(pluginData) {
             required: ['material', 'body'],
             properties: {
               material: { type: 'string', title: 'SendCutSend material', oneOf: materials },
-              body: {
-                type: 'array',
-                title: 'Body',
-                minItems: 1,
-                maxItems: 1,
-                'x-solidcraft-selection': { version: 1, accept: ['body'] },
-              },
+              body: bodyField,
               rule: { type: 'boolean', title: "Use its sheet metal rule (bendable materials)", default: true },
               physical_material: { type: 'boolean', title: 'Assign its physical material (density)', default: true },
             },
@@ -67,13 +95,15 @@ export function toManifest(pluginData) {
             layout: {
               root: 0,
               nodes: [
-                { widget: { group: [1, 2, 3, 4] } },
+                { widget: { group: [1, 2, 3, 4, 5] } },
                 { widget: { form: { bind: '/filter', fields: [{ key: 'show', label: 'Show', kind: 'choice', choices: FILTERS, on_change: 'filter' }] } } },
                 {
                   widget: {
                     toolbar: [
                       { label: 'Apply to body…', icon: null, entry: 'pick' },
                       { label: 'Use for new sheet metal', icon: null, entry: 'use' },
+                      { label: 'Check body…', icon: null, entry: 'check-pick' },
+                      { label: 'Export for SendCutSend…', icon: null, entry: 'export-pick' },
                       { label: 'Refresh', icon: null, entry: 'refresh' },
                     ],
                   },
@@ -94,6 +124,23 @@ export function toManifest(pluginData) {
                       select: 'single',
                       on_select: null,
                       on_edit: 'pick',
+                    },
+                  },
+                },
+                {
+                  widget: {
+                    table: {
+                      bind: '/checks',
+                      row_id: 'id',
+                      columns: [
+                        { key: 'check', label: 'Check', unit: null },
+                        { key: 'result', label: 'Result', unit: null },
+                        { key: 'value', label: 'Part', unit: null },
+                        { key: 'limit', label: 'SendCutSend', unit: null },
+                      ],
+                      select: 'none',
+                      on_select: null,
+                      on_edit: null,
                     },
                   },
                 },

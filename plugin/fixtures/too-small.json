@@ -1,0 +1,7 @@
+{"commands": [ {"command": "sheet.manage_rules", "params": {"name": "SCS 5052 H32 Aluminum 0.040 in (18 ga)", "material": "5052 H32 Aluminum", "thickness": "0.040 in", "k_factor": "0.45", "bend_radius": "0.024 in", "relief_depth": "0.084 in", "unfold_method": "k_factor", "active": true}},
+  {"command": "sketch.create", "params": {"plane": "XY", "name": "S"}},
+  {"command": "sketch.rectangle.two_point", "params": {"p0": [0, 0], "p1": [7.62, 5.08]}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "sheet.flange", "params": {"type": "base", "sketch": "S", "body_name": "Tab"}}
+  
+]}

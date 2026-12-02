@@ -1,0 +1,1 @@
+{"entry": "check-pick", "params": {"row": "ALU-040"}, "expect": {"error": "any", "message": "requires the app form"}}
