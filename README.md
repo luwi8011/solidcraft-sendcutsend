@@ -62,8 +62,19 @@ The **Sheet Metal** tab then gets three buttons: **panel** (opens the SendCutSen
 - **Apply to body…**: pick a row, then the body (the body selected in the view is filled in).
   - The material's rule (the same one the rule pack has) becomes the body's rule, so the sheet
     takes SendCutSend's thickness, K-factor and radius.
-  - The body gets a physical material named `SCS <material>` with SendCutSend's density, so its
-    weight is right.
+  - The body gets a physical material named `SCS <material>`, which carries three things:
+    - SendCutSend's density, so the body's weight is right;
+    - a matching look from SolidCraft's appearance library, e.g. satin aluminum, satin stainless,
+      clear for clear plastics, or a plain colour where the library has nothing that fits;
+    - an engineering card with SendCutSend's figures, shown under **Physical Material ›
+      Properties**: elastic modulus and Poisson's ratio, ultimate tensile, yield and shear
+      strength, and thermal conductivity, all converted to SI.
+  - Where SendCutSend lists a range, the card keeps the lower bound for strengths and the middle
+    for modulus and conductivity, and its note says so. Values SendCutSend doesn't give, or gives
+    in a form the plugin can't read, are left out rather than guessed.
+  - All thicknesses of one material share one `SCS <material>` physical material. Applying another
+    thickness brings that material up to date, as does applying a material a 0.2.0 plugin made.
+  - A look painted directly on the body or its faces still shows over the material's look.
   - A material SendCutSend doesn't bend gets only the physical material.
   - A solid body that isn't sheet metal yet gets the rule as the active rule, so **Convert to
     Sheet Metal** uses it.

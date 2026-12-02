@@ -117,11 +117,11 @@ mod plugin {
             }
         }
         if with_physical {
-            match m.density_g_cm3 {
-                Some(density) => {
-                    let name = ensure_material(&m.physical_name(), density)?;
+            match ensure_material(m)? {
+                Some(name) => {
                     commands::run("material.assign", &json!({"bodies": [body], "material": name}).to_string())?;
-                    notes.push(format!("Physical material {name} ({density} g/cm³)."));
+                    let density = m.density_g_cm3.unwrap_or_default();
+                    notes.push(format!("Physical material {name}: {density} g/cm³, its look and SendCutSend's properties."));
                     reply["physical_material"] = json!(name);
                 }
                 None => notes.push(format!("SendCutSend gives no density for {}; physical material unchanged.", m.label())),
@@ -147,20 +147,15 @@ mod plugin {
         Ok(found)
     }
 
-    /// Make (or bring up to date) the design's physical material `name` at `density`.
-    fn ensure_material(name: &str, density: f64) -> Result<String, PluginError> {
+    /// Make the design's physical material for `m` (density, look, engineering card), or bring
+    /// one already there up to date. None when SendCutSend gives no density.
+    fn ensure_material(m: &Material) -> Result<Option<String>, PluginError> {
+        let name = m.physical_name();
         let list = run_json("material.list", json!({}))?;
-        let existing = list["materials"].as_array().into_iter().flatten().find(|m| m["name"].as_str() == Some(name));
-        match existing {
-            None => {
-                run_json("material.create", json!({"name": name, "density_g_cm3": density}))?;
-            }
-            Some(m) if (m["density_g_cm3"].as_f64().unwrap_or(0.0) - density).abs() > 1e-9 => {
-                run_json("material.edit", json!({"material": name, "density_g_cm3": density}))?;
-            }
-            Some(_) => {}
-        }
-        Ok(name.to_string())
+        let exists = list["materials"].as_array().into_iter().flatten().any(|x| x["name"].as_str() == Some(name.as_str()));
+        let Some(params) = m.physical_params(exists) else { return Ok(None) };
+        run_json(if exists { "material.edit" } else { "material.create" }, params)?;
+        Ok(Some(name))
     }
 
     fn run_json(command: &str, args: Value) -> Result<Value, PluginError> {

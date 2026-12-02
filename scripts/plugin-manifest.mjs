@@ -2,7 +2,7 @@
 // bundled sheet material, so the manifest is written from the same data the plugin bundles.
 // `runtime.ui` must stay the same as `describe()` in plugin/sendcutsend-src/src/lib.rs.
 
-export const PLUGIN_VERSION = '0.2.0';
+export const PLUGIN_VERSION = '0.3.0';
 export const FILTERS = ['Bendable', 'All', 'Metals', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
 
 const label = (m) => (m.gauge ? `${m.name} ${m.thickness} in (${m.gauge} ga)` : `${m.name} ${m.thickness} in`);

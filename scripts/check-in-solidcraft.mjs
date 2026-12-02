@@ -61,4 +61,24 @@ for (const rule of pack.rules) {
 }
 
 console.log(`${pack.rules.length - failed}/${pack.rules.length} rules check out in ${cli}`);
-process.exit(failed ? 1 : 0);
+
+// Every physical material the plugin makes: SolidCraft must take its look and engineering card.
+const pluginData = JSON.parse(await readFile(join(root, 'plugin', 'sendcutsend-src', 'data', 'materials.json'), 'utf8'));
+const byName = new Map(pluginData.materials.filter((m) => m.density_g_cm3).map((m) => [`SCS ${m.name}`, m]));
+let badMaterials = 0;
+for (const [name, m] of byName) {
+  const params = { name, density_g_cm3: m.density_g_cm3, ...m.look, ...(m.physical_card && { physical_card: m.physical_card }) };
+  try {
+    const [made] = JSON.parse(execFileSync(cli, ['run', '-', '--results', '--quiet'], {
+      input: JSON.stringify({ commands: [{ command: 'material.create', params }] }), encoding: 'utf8', maxBuffer: 1 << 26,
+    }));
+    const card = m.physical_card ? made.physical_card?.properties?.length === m.physical_card.properties.length : true;
+    const looks = made.appearance?.name === m.look.appearance || made.appearance?.color === m.look.color;
+    if (!card || !looks) { badMaterials++; console.log(`FAIL ${name}: card kept ${card}, look kept ${looks}`); }
+  } catch (e) {
+    badMaterials++;
+    console.log(`FAIL ${name}: ${(e.stderr || e.message).toString().trim().split('\n').pop()}`);
+  }
+}
+console.log(`${byName.size - badMaterials}/${byName.size} physical materials (look and engineering card) check out`);
+process.exit(failed || badMaterials ? 1 : 0);

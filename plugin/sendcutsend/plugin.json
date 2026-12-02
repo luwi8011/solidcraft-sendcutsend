@@ -1,7 +1,7 @@
 {
   "id": "sendcutsend",
   "name": "SendCutSend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SendCutSend's sheet materials (specs of 2026-12-01): apply a material's bending rule and density, check a part against SendCutSend's limits, and export the file to upload.",
   "capabilities": [
     "commands@0.2",

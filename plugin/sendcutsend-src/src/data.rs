@@ -25,6 +25,10 @@ pub struct Material {
     pub thickness: String,
     pub gauge: Option<String>,
     pub density_g_cm3: Option<f64>,
+    /// `{"appearance": name}` or `{"color": "#rrggbb"}`, as `material.create` takes it.
+    pub look: Option<Value>,
+    /// SolidCraft's schema-1 engineering card (SI), from SendCutSend's material properties.
+    pub physical_card: Option<Value>,
     pub bend: Option<Bend>,
     pub cut: Cut,
 }
@@ -111,6 +115,27 @@ impl Material {
         format!("SCS {}", self.name)
     }
 
+    /// `material.create` parameters for the physical material (or, with `edit`, `material.edit`'s,
+    /// which bring one made by an older plugin up to date): SendCutSend's density, a look that
+    /// matches the material, and the engineering card. None when SendCutSend gives no density.
+    pub fn physical_params(&self, edit: bool) -> Option<Value> {
+        let density = self.density_g_cm3?;
+        let mut p = if edit {
+            json!({"material": self.physical_name(), "density_g_cm3": density})
+        } else {
+            json!({"name": self.physical_name(), "density_g_cm3": density})
+        };
+        if let Some(Value::Object(look)) = &self.look {
+            for (k, v) in look {
+                p[k] = v.clone();
+            }
+        }
+        if let Some(card) = &self.physical_card {
+            p["physical_card"] = card.clone();
+        }
+        Some(p)
+    }
+
     /// `sheet.manage_rules` parameters that make (or update) this material's rule, with the
     /// pack's name and values; None when SendCutSend doesn't bend it.
     pub fn rule_params(&self, active: bool) -> Option<Value> {
@@ -191,6 +216,23 @@ mod tests {
         let al6061 = data.find("ALU6061-063").expect("6061 .063 is in the bundle");
         assert!(al6061.rule_params(true).is_none());
         assert_eq!(al6061.physical_name(), "SCS 6061 T6 Aluminum");
+    }
+
+    #[test]
+    fn physical_material_carries_density_look_and_card() {
+        let data = load();
+        let al = data.find("ALU-040").unwrap();
+        let create = al.physical_params(false).unwrap();
+        assert_eq!(create["name"], "SCS 5052 H32 Aluminum");
+        assert_eq!(create["appearance"], "Aluminum - Satin PBR");
+        assert_eq!(create["physical_card"]["schema_version"], 1);
+        assert!(create["physical_card"]["properties"].as_array().unwrap().iter().any(|p| p["data"]["kind"] == "elasticity"));
+        let edit = al.physical_params(true).unwrap();
+        assert_eq!(edit["material"], "SCS 5052 H32 Aluminum");
+        assert!(edit.get("name").is_none());
+        // A colour, not a library appearance, where SolidCraft has none that fits.
+        let red = data.materials.iter().find(|m| m.name == "Acrylic-Red").unwrap();
+        assert_eq!(red.physical_params(false).unwrap()["color"], "#c0392b");
     }
 
     #[test]

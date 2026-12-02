@@ -1,0 +1,43 @@
+{
+  "commands": [
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "S"
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          0,
+          0
+        ],
+        "p1": [
+          50,
+          30
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sheet.flange",
+      "params": {
+        "type": "base",
+        "sketch": "S",
+        "body_name": "Plate"
+      }
+    },
+    {
+      "command": "material.create",
+      "params": {
+        "name": "SCS 5052 H32 Aluminum",
+        "density_g_cm3": 2.7126
+      }
+    }
+  ]
+}

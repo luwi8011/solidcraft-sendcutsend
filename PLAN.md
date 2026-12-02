@@ -123,6 +123,7 @@ rebuilding does the same job.
 1. Rule pack and update script; Lucas imports it. Usable right away. **Built**; see README.md.
 2. Panel: material table, Apply to body, density. **Built** (plugin 0.1.0).
 3. Check for SendCutSend and Export, with test parts. **Built** (plugin 0.2.0).
+   Plugin 0.3.0 adds each material's look and an engineering card with SendCutSend's properties.
 4. Workshop publishing: the terms check is done and the repo is public; waiting for Lucas to sign in.
 
 ## Later, not planned
