@@ -21,6 +21,8 @@ This is an early (0.x) version. It is tested in automated tests, but not yet on 
 
 All releases: <https://github.com/luwi8011/solidcraft-sendcutsend/releases>
 
+Also on the [SolidCraft Workshop](https://workshop.solidcraft.io/plugin/luwi8011/sendcutsend).
+
 The plugin is a WebAssembly file that runs inside SolidCraft, so it isn't a Windows program and
 Windows SmartScreen doesn't apply to it. It is not code-signed; SolidCraft shows what it asks for
 (file commands and one exports folder) before you install.
