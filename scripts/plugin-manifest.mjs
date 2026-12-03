@@ -2,8 +2,10 @@
 // bundled sheet material, so the manifest is written from the same data the plugin bundles.
 // `runtime.ui` must stay the same as `describe()` in plugin/sendcutsend-src/src/lib.rs.
 
-export const PLUGIN_VERSION = '0.3.0';
+export const PLUGIN_VERSION = '0.3.1';
 export const FILTERS = ['Bendable', 'All', 'Metals', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
+// Above the material table (same text as EMPTY_HINT in lib.rs).
+const EMPTY_HINT = 'Empty? Click Refresh.';
 
 const label = (m) => (m.gauge ? `${m.name} ${m.thickness} in (${m.gauge} ga)` : `${m.name} ${m.thickness} in`);
 const empty = { type: 'object', properties: {} };
@@ -105,19 +107,48 @@ export function toManifest(pluginData) {
             layout: {
               root: 0,
               nodes: [
+                // Narrow (the card is as wide as its widest row), status above the tables (a table
+                // takes the remaining height): same as describe() in lib.rs.
                 { widget: { group: [1, 2, 3, 4, 5] } },
                 { widget: { form: { bind: '/filter', fields: [{ key: 'show', label: 'Show', kind: 'choice', choices: FILTERS, on_change: 'filter' }] } } },
                 {
                   widget: {
                     toolbar: [
-                      { label: 'Apply to body…', icon: null, entry: 'pick' },
-                      { label: 'Use for new sheet metal', icon: null, entry: 'use' },
-                      { label: 'Check body…', icon: null, entry: 'check-pick' },
-                      { label: 'Export for SendCutSend…', icon: null, entry: 'export-pick' },
+                      { label: 'Apply…', icon: null, entry: 'pick' },
+                      { label: 'Make default rule', icon: null, entry: 'use' },
+                    ],
+                  },
+                },
+                {
+                  widget: {
+                    toolbar: [
+                      { label: 'Check…', icon: null, entry: 'check-pick' },
+                      { label: 'Export…', icon: null, entry: 'export-pick' },
                       { label: 'Refresh', icon: null, entry: 'refresh' },
                     ],
                   },
                 },
+                { widget: { form: { bind: '/status', fields: [{ key: 'message', label: 'Last action', kind: 'text', choices: [], on_change: null }] } } },
+                { widget: { tabs: [{ label: 'Materials', child: 6 }, { label: 'Checks', child: 7 }] } },
+                { widget: { group: [8, 9] } },
+                {
+                  widget: {
+                    table: {
+                      bind: '/checks',
+                      row_id: 'id',
+                      columns: [
+                        { key: 'check', label: 'Check', unit: null },
+                        { key: 'result', label: 'Result', unit: null },
+                        { key: 'value', label: 'Part', unit: null },
+                        { key: 'limit', label: 'SendCutSend', unit: null },
+                      ],
+                      select: 'none',
+                      on_select: null,
+                      on_edit: null,
+                    },
+                  },
+                },
+                { widget: { text: EMPTY_HINT } },
                 {
                   widget: {
                     table: {
@@ -137,24 +168,6 @@ export function toManifest(pluginData) {
                     },
                   },
                 },
-                {
-                  widget: {
-                    table: {
-                      bind: '/checks',
-                      row_id: 'id',
-                      columns: [
-                        { key: 'check', label: 'Check', unit: null },
-                        { key: 'result', label: 'Result', unit: null },
-                        { key: 'value', label: 'Part', unit: null },
-                        { key: 'limit', label: 'SendCutSend', unit: null },
-                      ],
-                      select: 'none',
-                      on_select: null,
-                      on_edit: null,
-                    },
-                  },
-                },
-                { widget: { form: { bind: '/status', fields: [{ key: 'message', label: 'Last action', kind: 'text', choices: [], on_change: null }] } } },
               ],
             },
           },

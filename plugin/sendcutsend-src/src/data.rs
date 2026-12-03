@@ -209,6 +209,15 @@ pub fn body_name(v: &Value) -> Option<String> {
     }
 }
 
+/// The body of the first selected item in `document.inspect`'s `selection`: a body
+/// (`{"type": "body", "name": …}`), or the body a selected face or edge is on (`{"body": …}`).
+pub fn selected_body(selection: &Value) -> Option<&str> {
+    selection.as_array()?.iter().find_map(|item| match item["type"].as_str()? {
+        "body" => item["name"].as_str(),
+        _ => item["body"].as_str(),
+    })
+}
+
 /// A panel event's text value: `"Metals"`, or the typed form `{"text": "Metals"}`.
 pub fn event_text(v: &Value) -> Option<&str> {
     match v {
@@ -292,6 +301,14 @@ mod tests {
         assert!(sets_rule_of(&convert, "Box"));
         assert!(!sets_rule_of(&edge, "Plate"));
         assert!(!sets_rule_of(&suppressed, "Plate"));
+    }
+
+    #[test]
+    fn selected_body_comes_from_a_body_or_its_face() {
+        assert_eq!(selected_body(&json!([{"type": "body", "name": "Bracket"}])), Some("Bracket"));
+        let face = json!([{"type": "profile", "sketch": 1, "index": 0}, {"type": "face", "body": "Plate", "index": 2, "point": [0, 0, 0]}]);
+        assert_eq!(selected_body(&face), Some("Plate"));
+        assert_eq!(selected_body(&json!([])), None);
     }
 
     #[test]

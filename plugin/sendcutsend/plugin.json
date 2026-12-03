@@ -1,7 +1,7 @@
 {
   "id": "sendcutsend",
   "name": "SendCutSend",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "SendCutSend's sheet materials (specs of 2026-12-01): apply a material's bending rule and density, check a part against SendCutSend's limits, and export the file to upload.",
   "capabilities": [
     "commands@0.2",
@@ -1758,22 +1758,28 @@
                 "widget": {
                   "toolbar": [
                     {
-                      "label": "Apply to body…",
+                      "label": "Apply…",
                       "icon": null,
                       "entry": "pick"
                     },
                     {
-                      "label": "Use for new sheet metal",
+                      "label": "Make default rule",
                       "icon": null,
                       "entry": "use"
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
                     {
-                      "label": "Check body…",
+                      "label": "Check…",
                       "icon": null,
                       "entry": "check-pick"
                     },
                     {
-                      "label": "Export for SendCutSend…",
+                      "label": "Export…",
                       "icon": null,
                       "entry": "export-pick"
                     },
@@ -1783,6 +1789,82 @@
                       "entry": "refresh"
                     }
                   ]
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/status",
+                    "fields": [
+                      {
+                        "key": "message",
+                        "label": "Last action",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "tabs": [
+                    {
+                      "label": "Materials",
+                      "child": 6
+                    },
+                    {
+                      "label": "Checks",
+                      "child": 7
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "group": [
+                    8,
+                    9
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/checks",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "check",
+                        "label": "Check",
+                        "unit": null
+                      },
+                      {
+                        "key": "result",
+                        "label": "Result",
+                        "unit": null
+                      },
+                      {
+                        "key": "value",
+                        "label": "Part",
+                        "unit": null
+                      },
+                      {
+                        "key": "limit",
+                        "label": "SendCutSend",
+                        "unit": null
+                      }
+                    ],
+                    "select": "none",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "text": "Empty? Click Refresh."
                 }
               },
               {
@@ -1825,55 +1907,6 @@
                     "select": "single",
                     "on_select": null,
                     "on_edit": "pick"
-                  }
-                }
-              },
-              {
-                "widget": {
-                  "table": {
-                    "bind": "/checks",
-                    "row_id": "id",
-                    "columns": [
-                      {
-                        "key": "check",
-                        "label": "Check",
-                        "unit": null
-                      },
-                      {
-                        "key": "result",
-                        "label": "Result",
-                        "unit": null
-                      },
-                      {
-                        "key": "value",
-                        "label": "Part",
-                        "unit": null
-                      },
-                      {
-                        "key": "limit",
-                        "label": "SendCutSend",
-                        "unit": null
-                      }
-                    ],
-                    "select": "none",
-                    "on_select": null,
-                    "on_edit": null
-                  }
-                }
-              },
-              {
-                "widget": {
-                  "form": {
-                    "bind": "/status",
-                    "fields": [
-                      {
-                        "key": "message",
-                        "label": "Last action",
-                        "kind": "text",
-                        "choices": [],
-                        "on_change": null
-                      }
-                    ]
                   }
                 }
               }

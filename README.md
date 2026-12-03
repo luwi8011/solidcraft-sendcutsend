@@ -67,7 +67,8 @@ Where to find it:
   The panel remembers your choice.
 - **Material table**: thickness, gauge, K-factor, bend radius and density. Materials SendCutSend
   only cuts show "not bent" in the K column.
-- **Apply to body…**: pick a row, then the body (the body selected in the view is filled in).
+- **Apply…**: select a row, then click **Apply…** (or double-click the row). The form opens with
+  that material and the body selected in the view.
   - The material's rule (the same one the rule pack has) becomes the body's rule, so the sheet
     takes SendCutSend's thickness, K-factor and radius.
   - The body gets a physical material named `SCS <material>`, which carries three things:
@@ -86,9 +87,12 @@ Where to find it:
   - A material SendCutSend doesn't bend gets only the physical material.
   - A solid body that isn't sheet metal yet gets the rule as the active rule, so **Convert to
     Sheet Metal** uses it.
-- **Use for new sheet metal**: makes the selected row's rule the active rule.
-- **Check body…** and **Export for SendCutSend…**: described below. Their results appear in the
-  check table and the **Last action** line.
+- **Make default rule**: makes the selected row's rule the active rule, so new sheet metal uses it.
+- **Check…** and **Export…**: described below. The **Last action** line sums up the result,
+  and the **Checks** tab lists every check.
+- **Refresh** fills the table. In the Design workspace the panel starts empty (SolidCraft 0.53
+  runs no plugin code when it appears there); the SendCutSend workspace, Apply, Check and Export
+  fill it by themselves.
 
 ### What "Check" checks
 

@@ -14,12 +14,15 @@ mod plugin {
     use craft::plugin::types::{Datum, FieldFailure, PluginError, ValueParam as Cell};
     use craft::plugin::ui::{
         self, ButtonSpec, Column, Declarations, DesignKind, DockZone, Field, FieldKind, FormSpec, Layout, Node, PanelSpec, RibbonGroup,
-        RibbonTab, SelectionMode, TableSpec, UiEvent, Widget, WorkspaceSpec,
+        RibbonTab, SelectionMode, Tab, TableSpec, UiEvent, Widget, WorkspaceSpec,
     };
     use craft::plugin::{commands, forms, user_storage};
     use serde_json::{Value, json};
 
     const PANEL: &str = "sendcutsend";
+    /// Above the material table. SolidCraft runs no plugin code when the panel appears in Design,
+    /// so there it starts empty until a button runs.
+    const EMPTY_HINT: &str = "Empty? Click Refresh.";
 
     struct Plugin;
 
@@ -52,11 +55,13 @@ mod plugin {
                     user_storage::set("filter", &json!(filter).to_string())?;
                     json!({"filter": filter, "rows": show(filter)?})
                 }
-                // Apply to body…: open Apply's form with the material picked in the table; the
-                // form's body field starts with the viewport's selected body.
+                // Apply to body…: open Apply's form with the material picked in the table and the
+                // body selected in the viewport (a form a plugin opens starts with no picks).
                 "pick" => {
                     let m = picked(&data, &params)?;
-                    forms::open("apply", &json!({"material": m.sku, "rule": true, "physical_material": true}).to_string())?;
+                    let mut values = json!({"material": m.sku, "rule": true, "physical_material": true});
+                    with_selected_body(&mut values)?;
+                    forms::open("apply", &values.to_string())?;
                     json!({"material": m.sku})
                 }
                 "use" => {
@@ -68,15 +73,19 @@ mod plugin {
                     json!({"material": m.sku, "rule": name, "active": true})
                 }
                 "apply" => apply(&data, &params)?,
-                // Check body… / Export for SendCutSend…: open the form with a body field, which
-                // starts with the viewport's selected body; Check also takes the table's material.
+                // Check body… / Export for SendCutSend…: open the form on the body selected in the
+                // viewport; Check also takes the table's material.
                 "check-pick" => {
                     let material = params["row"].as_str().unwrap_or("auto");
-                    forms::open("check", &json!({"material": material}).to_string())?;
+                    let mut values = json!({"material": material});
+                    with_selected_body(&mut values)?;
+                    forms::open("check", &values.to_string())?;
                     json!({"material": material})
                 }
                 "export-pick" => {
-                    forms::open("export", "{}")?;
+                    let mut values = json!({});
+                    with_selected_body(&mut values)?;
+                    forms::open("export", &values.to_string())?;
                     json!({})
                 }
                 "check" => run_check(&data, &params)?,
@@ -130,6 +139,8 @@ mod plugin {
             }
         }
         let note = notes.join(" ");
+        // Fill the table too: in Design nothing else does until a panel button is pressed.
+        show(&saved_filter()?)?;
         status(&note)?;
         reply["note"] = json!(note);
         Ok(reply)
@@ -176,6 +187,16 @@ mod plugin {
 
     fn not_bent(m: &Material) -> PluginError {
         invalid("material", format!("SendCutSend doesn't bend {}; pick a bendable material", m.label()))
+    }
+
+    /// Put the body selected in the viewport into a form's `body` field: a form a plugin opens
+    /// starts with no picks, unlike one opened from the ribbon.
+    fn with_selected_body(values: &mut Value) -> Result<(), PluginError> {
+        let doc = run_json("document.inspect", json!({"bodies": false}))?;
+        if let Some(body) = data::selected_body(&doc["selection"]) {
+            values["body"] = json!([{"type": "body", "name": body}]);
+        }
+        Ok(())
     }
 
     fn saved_filter() -> Result<String, PluginError> {
@@ -245,11 +266,12 @@ mod plugin {
         let flat = flat_pattern(&body)?;
         let m = resolve_material(data, params, &body, &flat)?;
         let rows = check::check(m, &flat);
+        show(&saved_filter()?)?;
         show_checks(&rows)?;
         let failed: Vec<&str> = rows.iter().filter(|r| r.result == Outcome::Fail).map(|r| r.check.as_str()).collect();
         let message = match failed.len() {
-            0 => format!("{body} passes every check for {}.", m.label()),
-            n => format!("{body}: {n} check(s) fail for {}: {}.", m.label(), failed.join(", ")),
+            0 => format!("{body} passes every check for {}. Details: Checks tab.", m.label()),
+            n => format!("{body}: {n} check(s) fail for {}: {}. Details: Checks tab.", m.label(), failed.join(", ")),
         };
         status(&message)?;
         Ok(json!({"body": body, "material": m.sku, "passed": failed.is_empty(), "failed": failed, "checks": rows}))
@@ -293,12 +315,13 @@ mod plugin {
         };
         let written = reply["path"].as_str().unwrap_or(&file).to_string();
         let checked = resolve_material(data, &json!({}), &body, &flat).ok().map(|m| (m, check::check(m, &flat)));
+        show(&saved_filter()?)?;
         let summary = match &checked {
             Some((m, rows)) => {
                 show_checks(rows)?;
                 match fail_count(rows) {
-                    0 => format!("passes every check for {}", m.label()),
-                    n => format!("{n} check(s) fail for {}", m.label()),
+                    0 => format!("passes every check for {} (Checks tab)", m.label()),
+                    n => format!("{n} check(s) fail for {} (Checks tab)", m.label()),
                 }
             }
             None => "not checked: its rule and material aren't SendCutSend's".to_string(),
@@ -370,21 +393,22 @@ mod plugin {
                 on_select: None,
                 on_edit: None,
             };
+            // Kept narrow: the panel's card is as wide as its widest row, and on a small screen a
+            // wide card runs past the window. The status line sits above the tables, because a
+            // table takes the remaining height and anything below it can end up out of sight.
             let nodes = vec![
                 Node { widget: Widget::Group(vec![1, 2, 3, 4, 5]) },
                 Node { widget: Widget::Form(FormSpec { bind: "/filter".into(), fields: vec![show] }) },
-                Node {
-                    widget: Widget::Toolbar(vec![
-                        button("Apply to body…", "pick"),
-                        button("Use for new sheet metal", "use"),
-                        button("Check body…", "check-pick"),
-                        button("Export for SendCutSend…", "export-pick"),
-                        button("Refresh", "refresh"),
-                    ]),
-                },
-                Node { widget: Widget::Table(table) },
-                Node { widget: Widget::Table(checks) },
+                Node { widget: Widget::Toolbar(vec![button("Apply…", "pick"), button("Make default rule", "use")]) },
+                Node { widget: Widget::Toolbar(vec![button("Check…", "check-pick"), button("Export…", "export-pick"), button("Refresh", "refresh")]) },
                 Node { widget: Widget::Form(FormSpec { bind: "/status".into(), fields: vec![message] }) },
+                Node {
+                    widget: Widget::Tabs(vec![Tab { label: "Materials".into(), child: 6 }, Tab { label: "Checks".into(), child: 7 }]),
+                },
+                Node { widget: Widget::Group(vec![8, 9]) },
+                Node { widget: Widget::Table(checks) },
+                Node { widget: Widget::Text(EMPTY_HINT.into()) },
+                Node { widget: Widget::Table(table) },
             ];
             let panel = PanelSpec {
                 id: PANEL.into(),
