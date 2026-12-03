@@ -1,4 +1,4 @@
-# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.3 released; laptop still on 0.3.2 until Lucas updates)
+# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.4 released; laptop still on 0.3.2 until Lucas reinstalls)
 
 Read first: [README.md](README.md) (usage, build, releasing, data), [PLAN.md](PLAN.md) (phases, decisions),
 `/config/workspace/AGENTS.md` (section "SolidCraft add-ons", tools list), `/config/workspace/cad/README.md`
@@ -55,7 +55,17 @@ Sister project `solidcraft-mcmaster/` belongs to another session. Don't touch it
    - dialog headers show the plugin's long description (0.53 has no per-entry description);
    - buttons use the generic plug icon (`x-solidcraft-icon` SVGs are possible);
    - the Material column truncates long names in a narrow card.
-3. **Phase 4 Workshop** after Lucas signs in at workshop.solidcraft.io with GitHub. Later ideas: PLAN.md.
+3. **Workshop:** listed as **Unverified** at https://workshop.solidcraft.io/plugin/luwi8011/sendcutsend (Lucas
+   listed it 2026-12-03, v0.3.2). Auto-refresh lists each new GitHub release within about 30 minutes;
+   0.3.3 was never listed because `solidcraft-workshop.json` named images as release `asset`s that
+   `release.mjs` doesn't attach. Since 0.3.4 the images are repo `path`s. The **Community** badge needs a
+   review by the SolidCraft team; the site has no request button. Ask in their Discord
+   (https://discord.gg/FtU4NQNVDH) or a `tangency-labs/workshop-docs` issue. Only Lucas can do that.
+   On the Win11 VM (2026-12-03), `solidcraft.exe --open-url solidcraft://workshop/plugin/luwi8011/sendcutsend`
+   showed "Install plugin from the Workshop" (Tier Unverified) with an enabled Install button. A URL install
+   (`plugin.install {url, dry_run}`) passed too.
+4. Since 0.3.4 the manifest has `updates.github`, so SolidCraft shows **Update to …** on the plugin card however
+   it was installed. Earlier zip installs had no update source, which is why Lucas saw no Update button.
 
 ## Key files
 
