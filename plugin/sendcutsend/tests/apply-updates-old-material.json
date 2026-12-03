@@ -1,5 +1,5 @@
 {"entry": "apply", "design": "plate-old-material.sc",
- "params": {"material": "ALU-040", "body": [{"type": "body", "name": "Plate"}]},
+ "params": {"kind": "5052 H32 Aluminum", "material": "ALU-040", "body": [{"type": "body", "name": "Plate"}]},
  "expect": {
    "reply": {"result": {"physical_material": "SCS 5052 H32 Aluminum"}},
    "model": {"bodies": [{"name": "Plate", "material": "SCS 5052 H32 Aluminum"}]}}}

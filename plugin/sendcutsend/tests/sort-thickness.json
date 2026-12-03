@@ -1,0 +1,2 @@
+{"entry": "sort", "params": {"panel": "sendcutsend", "event": "change", "path": "/filter/sort", "value": "Thickness"},
+ "expect": {"reply": {"result": {"filter": "Bendable", "sort": "Thickness", "rows": 56}}}}

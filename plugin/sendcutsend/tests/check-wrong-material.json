@@ -1,2 +1,2 @@
-{"entry": "check", "design": "plate.sc", "params": {"body": [{"type": "body", "name": "Plate"}], "material": "ALU-040"},
+{"entry": "check", "design": "plate.sc", "params": {"body": [{"type": "body", "name": "Plate"}], "kind": "5052 H32 Aluminum", "material": "ALU-040"},
  "expect": {"reply": {"result": {"material": "ALU-040", "passed": false, "failed": ["Thickness"]}}}}

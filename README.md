@@ -62,13 +62,19 @@ Where to find it:
 - **Show**: which materials the table lists. You can choose:
   - **Bendable** (the default): the 56 materials and thicknesses SendCutSend bends
   - **All**: all 181 sheet materials
-  - one material group: **Metals**, **Plastics**, **Composites**, **Wood and MDF**, or **Rubber and Gasket**
+  - a metal family: **Aluminum**, **Brass**, **Copper**, **Stainless Steel**, **Steel**, **Titanium**
+  - another material group: **Plastics**, **Composites**, **Wood and MDF**, or **Rubber and Gasket**
+- **Sort**: **Material** (the default) keeps each family together, aluminums first, then each
+  material's thicknesses thinnest first. **Thickness** lists everything thinnest first.
 
-  The panel remembers your choice.
-- **Material table**: thickness, gauge, K-factor, bend radius and density. Materials SendCutSend
-  only cuts show "not bent" in the K column.
+  The panel remembers both choices.
+- **Material table**: the material and its thickness in inches with the gauge, e.g.
+  "0.063 in (14 ga)". Thicknesses SendCutSend only cuts say "(not bent)". If the table is cut off,
+  drag the panel's bottom edge down.
 - **Apply…**: select a row, then click **Apply…** (or double-click the row). The form opens with
-  that material and the body selected in the view.
+  that material and thickness, and the body selected in the view. In the form, **Material** lists
+  each material once, by family ("(cut only)" when SendCutSend doesn't bend any of its
+  thicknesses), and **Thickness** lists that material's thicknesses, thinnest first.
   - The material's rule (the same one the rule pack has) becomes the body's rule, so the sheet
     takes SendCutSend's thickness, K-factor and radius.
   - The body gets a physical material named `SCS <material>`, which carries three things:
@@ -98,7 +104,7 @@ Where to find it:
 
 The check unfolds the body. It finds the SendCutSend material to check against in this order:
 
-1. the material you pick in the form;
+1. the material and thickness you pick in the form (**Check against**, then **Thickness**);
 2. the material whose SCS rule the body uses;
 3. the body's `SCS …` physical material, matched at the body's thickness.
 

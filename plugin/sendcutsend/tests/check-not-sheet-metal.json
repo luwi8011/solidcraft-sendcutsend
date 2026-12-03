@@ -1,1 +1,1 @@
-{"entry": "check", "design": "box.sc", "params": {"body": [{"type": "body", "name": "Box"}], "material": "ALU-040"}, "expect": {"error": "any"}}
+{"entry": "check", "design": "box.sc", "params": {"body": [{"type": "body", "name": "Box"}], "kind": "5052 H32 Aluminum", "material": "ALU-040"}, "expect": {"error": "any"}}

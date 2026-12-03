@@ -1,5 +1,5 @@
 {"entry": "apply", "design": "box.sc",
- "params": {"material": "SST-048", "body": [{"type": "body", "name": "Box"}], "physical_material": false},
+ "params": {"kind": "Stainless Steel (304 series)", "material": "SST-048", "body": [{"type": "body", "name": "Box"}], "physical_material": false},
  "expect": {
    "reply": {"result": {"rule": "SCS Stainless Steel (304 series) 0.048 in (18 ga)", "features": [], "physical_material": null}},
    "model": {"total": {"volume_mm3": 24000}}}}

@@ -1,0 +1,2 @@
+{"entry": "filter", "params": {"panel": "sendcutsend", "event": "change", "path": "/filter/show", "value": "Aluminum"},
+ "expect": {"reply": {"result": {"filter": "Aluminum", "sort": "Material", "rows": 30}}}}

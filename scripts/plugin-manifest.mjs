@@ -1,13 +1,15 @@
-// The plugin's manifest (plugin/sendcutsend/plugin.json). Apply's material dropdown lists every
+// The plugin's manifest (plugin/sendcutsend/plugin.json). The Apply and Check dialogs list every
 // bundled sheet material, so the manifest is written from the same data the plugin bundles.
 // `runtime.ui` must stay the same as `describe()` in plugin/sendcutsend-src/src/lib.rs.
+import { byThickness, thicknessLabel } from './plugin-data.mjs';
 
-export const PLUGIN_VERSION = '0.3.1';
-export const FILTERS = ['Bendable', 'All', 'Metals', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
+export const PLUGIN_VERSION = '0.3.2';
+// The panel's Show and Sort choices (FILTERS and SORTS in data.rs).
+export const FILTERS = ['Bendable', 'All', 'Aluminum', 'Brass', 'Copper', 'Stainless Steel', 'Steel', 'Titanium', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
+export const SORTS = ['Material', 'Thickness'];
 // Above the material table (same text as EMPTY_HINT in lib.rs).
 const EMPTY_HINT = 'Empty? Click Refresh.';
 
-const label = (m) => (m.gauge ? `${m.name} ${m.thickness} in (${m.gauge} ga)` : `${m.name} ${m.thickness} in`);
 const empty = { type: 'object', properties: {} };
 const bodyField = { type: 'array', title: 'Body', minItems: 1, maxItems: 1, 'x-solidcraft-selection': { version: 1, accept: ['body'] } };
 // A Sheet Metal ribbon button `label` (short: that tab is crowded) named `title` elsewhere.
@@ -18,13 +20,22 @@ const placed = (label, title) => [{ kind: 'ribbon', name: 'Sheet Metal', label }
 
 export function toManifest(pluginData) {
   const date = pluginData.generated_at.slice(0, 10);
-  const materials = pluginData.materials.map((m) => ({ const: m.sku, title: m.bend ? label(m) : `${label(m)} (not bent)` }));
+  // The dialogs pick a material in two steps: `kind` (the material name, families together as in
+  // materials.json) and `material` (the SKU), whose choices are that material's thicknesses.
+  const names = [...new Set(pluginData.materials.map((m) => m.name))];
+  const bends = new Set(pluginData.materials.filter((m) => m.bend).map((m) => m.name));
+  const kinds = names.map((name) => ({ const: name, title: bends.has(name) ? name : `${name} (cut only)` }));
+  const thicknesses = [...pluginData.materials]
+    .sort(byThickness)
+    .map((m) => ({ const: m.sku, title: thicknessLabel(m), 'x-solidcraft-when': { field: 'kind', eq: m.name } }));
   return {
     id: 'sendcutsend',
     name: 'SendCutSend',
     version: PLUGIN_VERSION,
     description: `SendCutSend's sheet materials (specs of ${date}): apply a material's bending rule and density, check a part against SendCutSend's limits, and export the file to upload.`,
     capabilities: ['commands@0.2', 'ui@0.1', 'forms@0.1', 'user-storage@0.1'],
+    // Shared by Apply and Check: the thicknesses of the chosen `kind`, thinnest first.
+    $defs: { thickness: { type: 'string', title: 'Thickness', oneOf: thicknesses } },
     runtime: {
       module: 'sendcutsend.wasm',
       commands: [
@@ -48,6 +59,7 @@ export function toManifest(pluginData) {
         // Also the workspace's on_enter hook, which passes {"workspace": "sendcutsend"}.
         { name: 'refresh', effect: 'read', input_schema: { type: 'object', properties: { workspace: { type: 'string' } } } },
         { name: 'filter', effect: 'edit', input_schema: empty },
+        { name: 'sort', effect: 'edit', input_schema: empty },
         { name: 'pick', effect: 'read', input_schema: empty },
         { name: 'use', effect: 'edit', input_schema: empty },
         { name: 'check-pick', effect: 'read', input_schema: empty },
@@ -62,12 +74,13 @@ export function toManifest(pluginData) {
             required: ['body'],
             properties: {
               body: bodyField,
-              material: {
+              kind: {
                 type: 'string',
                 title: 'Check against',
                 default: 'auto',
-                oneOf: [{ const: 'auto', title: "The body's SendCutSend rule or material" }, ...materials],
+                oneOf: [{ const: 'auto', title: "The body's SendCutSend rule or material" }, ...kinds],
               },
+              material: { $ref: '#/$defs/thickness', 'x-solidcraft-visible-when': { not: { field: 'kind', eq: 'auto' } } },
             },
           },
           slots: placed('Check', 'Check part'),
@@ -84,9 +97,10 @@ export function toManifest(pluginData) {
           input_schema: {
             title: 'Apply material',
             type: 'object',
-            required: ['material', 'body'],
+            required: ['kind', 'material', 'body'],
             properties: {
-              material: { type: 'string', title: 'SendCutSend material', oneOf: materials },
+              kind: { type: 'string', title: 'Material', default: names.find((n) => bends.has(n)), oneOf: kinds },
+              material: { $ref: '#/$defs/thickness' },
               body: bodyField,
               rule: { type: 'boolean', title: "Use its sheet metal rule (bendable materials)", default: true },
               physical_material: { type: 'boolean', title: 'Assign its physical material (density)', default: true },
@@ -110,7 +124,17 @@ export function toManifest(pluginData) {
                 // Narrow (the card is as wide as its widest row), status above the tables (a table
                 // takes the remaining height): same as describe() in lib.rs.
                 { widget: { group: [1, 2, 3, 4, 5] } },
-                { widget: { form: { bind: '/filter', fields: [{ key: 'show', label: 'Show', kind: 'choice', choices: FILTERS, on_change: 'filter' }] } } },
+                {
+                  widget: {
+                    form: {
+                      bind: '/filter',
+                      fields: [
+                        { key: 'show', label: 'Show', kind: 'choice', choices: FILTERS, on_change: 'filter' },
+                        { key: 'sort', label: 'Sort', kind: 'choice', choices: SORTS, on_change: 'sort' },
+                      ],
+                    },
+                  },
+                },
                 {
                   widget: {
                     toolbar: [
@@ -156,11 +180,7 @@ export function toManifest(pluginData) {
                       row_id: 'sku',
                       columns: [
                         { key: 'name', label: 'Material', unit: null },
-                        { key: 'thickness', label: 'Thickness', unit: 'length' },
-                        { key: 'gauge', label: 'Gauge', unit: null },
-                        { key: 'k_factor', label: 'K', unit: null },
-                        { key: 'radius', label: 'Bend radius', unit: 'length' },
-                        { key: 'density', label: 'g/cm³', unit: null },
+                        { key: 'thickness', label: 'Thickness', unit: null },
                       ],
                       select: 'single',
                       on_select: null,

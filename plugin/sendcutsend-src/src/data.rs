@@ -6,9 +6,26 @@ use serde_json::{Value, json};
 
 const MM_PER_IN: f64 = 25.4;
 
-/// The panel's Show choices: bendable materials, everything, or one SendCutSend material group.
-pub const FILTERS: [&str; 7] = ["Bendable", "All", "Metals", "Plastics", "Composites", "Wood and MDF", "Rubber and Gasket"];
+/// The panel's Show choices: bendable materials, everything, a metal family (SendCutSend's
+/// category) or one of SendCutSend's other material groups.
+pub const FILTERS: [&str; 12] = [
+    "Bendable",
+    "All",
+    "Aluminum",
+    "Brass",
+    "Copper",
+    "Stainless Steel",
+    "Steel",
+    "Titanium",
+    "Plastics",
+    "Composites",
+    "Wood and MDF",
+    "Rubber and Gasket",
+];
 pub const DEFAULT_FILTER: &str = "Bendable";
+/// The panel's Sort choices: material families together, or thinnest first.
+pub const SORTS: [&str; 2] = ["Material", "Thickness"];
+pub const DEFAULT_SORT: &str = "Material";
 
 #[derive(Deserialize)]
 pub struct Data {
@@ -70,24 +87,31 @@ pub struct Row {
     pub sku: &'static str,
     pub name: &'static str,
     pub group: &'static str,
-    pub thickness_mm: Option<f64>,
-    pub gauge: Option<&'static str>,
-    /// Only bendable materials have one.
-    pub k_factor: Option<&'static str>,
-    pub radius_mm: Option<f64>,
-    pub density: Option<f64>,
+    pub category: &'static str,
+    /// "0.063 in (14 ga)", "(not bent)" when SendCutSend only cuts it.
+    pub thickness: &'static str,
+    pub bends: bool,
 }
 
 include!("../data/table.rs");
 
-/// The rows a Show choice lists; an unknown choice lists the bendable ones.
-pub fn rows(filter: &str) -> impl Iterator<Item = &'static Row> {
+/// The rows a Show choice lists, in a Sort choice's order (material families together, or
+/// thinnest first). Unknown choices fall back to the defaults.
+pub fn rows(filter: &str, sort: &str) -> impl Iterator<Item = &'static Row> {
     let filter = if FILTERS.contains(&filter) { filter } else { DEFAULT_FILTER };
-    ROWS.iter().filter(move |r| match filter {
-        "Bendable" => r.k_factor.is_some(),
-        "All" => true,
-        group => r.group == group,
-    })
+    let by_thickness = sort == "Thickness";
+    (0..ROWS.len())
+        .map(move |i| &ROWS[if by_thickness { BY_THICKNESS[i] as usize } else { i }])
+        .filter(move |r| match filter {
+            "Bendable" => r.bends,
+            "All" => true,
+            f => r.group == f || r.category == f,
+        })
+}
+
+/// The material name (the dialogs' Material choice) of a SendCutSend SKU.
+pub fn name_of(sku: &str) -> Option<&'static str> {
+    ROWS.iter().find(|r| r.sku.eq_ignore_ascii_case(sku.trim())).map(|r| r.name)
 }
 
 /// Append `/materials/<i>/`, the prefix of row `i`'s cells in the panel data, without `format!`.
@@ -274,15 +298,23 @@ mod tests {
         let data = load();
         assert_eq!(ROWS.len(), data.materials.len());
         for (r, m) in ROWS.iter().zip(&data.materials) {
-            assert_eq!((r.sku, r.name, r.group, r.gauge), (m.sku.as_str(), m.name.as_str(), m.group.as_str(), m.gauge.as_deref()));
-            assert_eq!((r.thickness_mm, r.radius_mm, r.density), (m.thickness_mm(), m.radius_mm(), m.density_g_cm3), "{}", m.sku);
-            assert_eq!(r.k_factor, m.bend.as_ref().map(|b| b.k_factor.as_str()));
+            assert_eq!((r.sku, r.name, r.group, r.bends), (m.sku.as_str(), m.name.as_str(), m.group.as_str(), m.bend.is_some()));
+            assert!(r.thickness.starts_with(&format!("{} in", m.thickness)), "{}", m.sku);
         }
-        let bendable = rows("Bendable").count();
+        let bendable = rows("Bendable", "Material").count();
         assert_eq!(bendable, data.materials.iter().filter(|m| m.bend.is_some()).count());
-        assert_eq!(rows("All").count(), ROWS.len());
-        assert!(rows("Metals").all(|r| r.group == "Metals"));
-        assert_eq!(rows("no such group").count(), bendable);
+        assert_eq!(rows("All", "Material").count(), ROWS.len());
+        assert!(rows("Aluminum", "Material").all(|r| r.category == "Aluminum") && rows("Aluminum", "Material").count() > 20);
+        assert!(rows("Plastics", "Material").all(|r| r.group == "Plastics"));
+        assert_eq!(rows("no such group", "Material").count(), bendable);
+        // Material order keeps a family together; Thickness order is thinnest first and lists every row once.
+        let aluminum: Vec<usize> = ROWS.iter().enumerate().filter(|(_, r)| r.category == "Aluminum").map(|(i, _)| i).collect();
+        assert_eq!(aluminum.last().unwrap() - aluminum[0] + 1, aluminum.len());
+        let inches = |r: &Row| r.thickness.split(' ').next().unwrap().parse::<f64>().unwrap();
+        let thin: Vec<f64> = rows("All", "Thickness").map(inches).collect();
+        assert_eq!(thin.len(), ROWS.len());
+        assert!(thin.windows(2).all(|w| w[0] <= w[1]));
+        assert_eq!(name_of("alu-040"), Some("5052 H32 Aluminum"));
         let mut path = String::new();
         for i in [0, 9, 10, 180] {
             push_row_path(&mut path, i);

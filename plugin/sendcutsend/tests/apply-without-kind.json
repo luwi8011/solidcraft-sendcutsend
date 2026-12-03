@@ -1,0 +1,1 @@
+{"entry": "apply", "design": "plate.sc", "params": {"material": "ALU-040", "body": [{"type": "body", "name": "Plate"}]}, "expect": {"error": "invalid_input"}}

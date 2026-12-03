@@ -10,7 +10,7 @@ mod plugin {
     wit_bindgen::generate!({ path: "wit", world: "panel-plugin", ownership: Borrowing { duplicate_if_necessary: true } });
 
     use crate::check::{self, Outcome};
-    use crate::data::{self, DEFAULT_FILTER, FILTERS, Material};
+    use crate::data::{self, DEFAULT_FILTER, DEFAULT_SORT, FILTERS, Material, SORTS};
     use craft::plugin::types::{Datum, FieldFailure, PluginError, ValueParam as Cell};
     use craft::plugin::ui::{
         self, ButtonSpec, Column, Declarations, DesignKind, DockZone, Field, FieldKind, FormSpec, Layout, Node, PanelSpec, RibbonGroup,
@@ -34,32 +34,32 @@ mod plugin {
             let reply = match entry.as_str() {
                 "panel" => {
                     ui::show_panel(PANEL, true)?;
-                    let filter = saved_filter()?;
-                    let rows = show(&filter)?;
+                    let (filter, sort) = (saved("filter", &FILTERS, DEFAULT_FILTER)?, saved("sort", &SORTS, DEFAULT_SORT)?);
+                    let rows = show(filter, sort)?;
                     status(&format!("SendCutSend specs of {}: {rows} materials shown.", data::DATE))?;
-                    json!({"filter": filter, "rows": rows})
+                    json!({"filter": filter, "sort": sort, "rows": rows})
                 }
                 // Also the SendCutSend workspace's on-enter hook, which has 1,000,000 fuel.
                 "refresh" => {
-                    let filter = saved_filter()?;
-                    json!({"filter": filter, "rows": show(&filter)?})
+                    let (filter, sort) = (saved("filter", &FILTERS, DEFAULT_FILTER)?, saved("sort", &SORTS, DEFAULT_SORT)?);
+                    json!({"filter": filter, "sort": sort, "rows": show(filter, sort)?})
                 }
-                // The Show choice changed: remember it for this user and list its materials.
+                // The Show or Sort choice changed: remember it for this user and list the materials.
                 "filter" => {
-                    let wanted = data::event_text(&params["value"])
-                        .or_else(|| params["filter"].as_str())
-                        .ok_or_else(|| invalid("filter", "which materials to show"))?;
-                    let filter = FILTERS.iter().find(|f| f.eq_ignore_ascii_case(wanted)).ok_or_else(|| {
-                        invalid("filter", format!("`{wanted}` is not one of {}", FILTERS.join(", ")))
-                    })?;
-                    user_storage::set("filter", &json!(filter).to_string())?;
-                    json!({"filter": filter, "rows": show(filter)?})
+                    let filter = choose(&params, "filter", &FILTERS)?;
+                    let sort = saved("sort", &SORTS, DEFAULT_SORT)?;
+                    json!({"filter": filter, "sort": sort, "rows": show(filter, sort)?})
+                }
+                "sort" => {
+                    let sort = choose(&params, "sort", &SORTS)?;
+                    let filter = saved("filter", &FILTERS, DEFAULT_FILTER)?;
+                    json!({"filter": filter, "sort": sort, "rows": show(filter, sort)?})
                 }
                 // Apply to body…: open Apply's form with the material picked in the table and the
                 // body selected in the viewport (a form a plugin opens starts with no picks).
                 "pick" => {
                     let m = picked(&data, &params)?;
-                    let mut values = json!({"material": m.sku, "rule": true, "physical_material": true});
+                    let mut values = json!({"kind": m.name, "material": m.sku, "rule": true, "physical_material": true});
                     with_selected_body(&mut values)?;
                     forms::open("apply", &values.to_string())?;
                     json!({"material": m.sku})
@@ -76,11 +76,14 @@ mod plugin {
                 // Check body… / Export for SendCutSend…: open the form on the body selected in the
                 // viewport; Check also takes the table's material.
                 "check-pick" => {
-                    let material = params["row"].as_str().unwrap_or("auto");
-                    let mut values = json!({"material": material});
+                    let row = params["row"].as_str().and_then(|sku| data::name_of(sku).map(|name| (sku, name)));
+                    let mut values = match row {
+                        Some((sku, name)) => json!({"kind": name, "material": sku}),
+                        None => json!({"kind": "auto"}),
+                    };
                     with_selected_body(&mut values)?;
                     forms::open("check", &values.to_string())?;
-                    json!({"material": material})
+                    json!({"material": row.map_or("auto", |(sku, _)| sku)})
                 }
                 "export-pick" => {
                     let mut values = json!({});
@@ -139,8 +142,7 @@ mod plugin {
             }
         }
         let note = notes.join(" ");
-        // Fill the table too: in Design nothing else does until a panel button is pressed.
-        show(&saved_filter()?)?;
+        refill()?;
         status(&note)?;
         reply["note"] = json!(note);
         Ok(reply)
@@ -199,17 +201,37 @@ mod plugin {
         Ok(())
     }
 
-    fn saved_filter() -> Result<String, PluginError> {
-        let saved = user_storage::get("filter")?.and_then(|s| serde_json::from_str::<String>(&s).ok());
-        Ok(saved.filter(|f| FILTERS.contains(&f.as_str())).unwrap_or_else(|| DEFAULT_FILTER.to_string()))
+    /// List the materials again with the user's saved choices: in Design nothing else fills the
+    /// table until a panel button is pressed.
+    fn refill() -> Result<(), PluginError> {
+        show(saved("filter", &FILTERS, DEFAULT_FILTER)?, saved("sort", &SORTS, DEFAULT_SORT)?).map(|_| ())
     }
 
-    /// Fill the panel: the Show choice and one table row per material it lists. Returns the row count.
-    /// The SendCutSend workspace's on-enter hook runs this with 1,000,000 fuel, and each allocation
-    /// costs about 600, so the cells borrow the compiled-in rows and all their paths share one string.
-    fn show(filter: &str) -> Result<usize, PluginError> {
-        const KEYS: [&str; 7] = ["sku", "name", "thickness", "gauge", "k_factor", "radius", "density"];
-        let rows: Vec<&data::Row> = data::rows(filter).collect();
+    /// The user's saved choice `key` (one of `choices`), else `default`.
+    fn saved(key: &str, choices: &[&'static str], default: &'static str) -> Result<&'static str, PluginError> {
+        let saved = user_storage::get(key)?.and_then(|s| serde_json::from_str::<String>(&s).ok());
+        Ok(saved.and_then(|s| choices.iter().copied().find(|c| *c == s)).unwrap_or(default))
+    }
+
+    /// A Show or Sort change: the panel event's value, or `key` from a script. Saved for this user.
+    fn choose(params: &Value, key: &str, choices: &[&'static str]) -> Result<&'static str, PluginError> {
+        let wanted = data::event_text(&params["value"]).or_else(|| params[key].as_str()).ok_or_else(|| invalid(key, "pick one"))?;
+        let chosen = choices
+            .iter()
+            .copied()
+            .find(|c| c.eq_ignore_ascii_case(wanted))
+            .ok_or_else(|| invalid(key, format!("`{wanted}` is not one of {}", choices.join(", "))))?;
+        user_storage::set(key, &json!(chosen).to_string())?;
+        Ok(chosen)
+    }
+
+    /// Fill the panel: the Show and Sort choices and one table row per material listed. Returns the
+    /// row count. The SendCutSend workspace's on-enter hook runs this with 1,000,000 fuel, and each
+    /// allocation costs about 600, so the cells borrow the compiled-in rows and all their paths share
+    /// one string.
+    fn show(filter: &'static str, sort: &'static str) -> Result<usize, PluginError> {
+        const KEYS: [&str; 3] = ["sku", "name", "thickness"];
+        let rows: Vec<&data::Row> = data::rows(filter, sort).collect();
         let mut paths = String::with_capacity(rows.len() * KEYS.len() * 24);
         let mut ends = Vec::with_capacity(rows.len() * KEYS.len());
         for i in 0..rows.len() {
@@ -224,23 +246,13 @@ mod plugin {
                 ends.push(paths.len());
             }
         }
-        let number = |v: Option<f64>| v.map_or(Cell::None, Cell::Number);
-        let text = |v: Option<&'static str>| v.map_or(Cell::None, Cell::Text);
-        let mut cells = Vec::with_capacity(1 + ends.len());
+        let mut cells = Vec::with_capacity(2 + ends.len());
         cells.push(Datum { path: "/filter/show", value: Cell::Text(filter) });
+        cells.push(Datum { path: "/filter/sort", value: Cell::Text(sort) });
         let (mut ends, mut start) = (ends.into_iter(), 0);
         for r in &rows {
-            let values = [
-                Cell::Text(r.sku),
-                Cell::Text(r.name),
-                number(r.thickness_mm),
-                text(r.gauge),
-                Cell::Text(r.k_factor.unwrap_or("not bent")),
-                number(r.radius_mm),
-                number(r.density),
-            ];
-            for (value, end) in values.into_iter().zip(ends.by_ref()) {
-                cells.push(Datum { path: &paths[start..end], value });
+            for (value, end) in [r.sku, r.name, r.thickness].into_iter().zip(ends.by_ref()) {
+                cells.push(Datum { path: &paths[start..end], value: Cell::Text(value) });
                 start = end;
             }
         }
@@ -266,7 +278,7 @@ mod plugin {
         let flat = flat_pattern(&body)?;
         let m = resolve_material(data, params, &body, &flat)?;
         let rows = check::check(m, &flat);
-        show(&saved_filter()?)?;
+        refill()?;
         show_checks(&rows)?;
         let failed: Vec<&str> = rows.iter().filter(|r| r.result == Outcome::Fail).map(|r| r.check.as_str()).collect();
         let message = match failed.len() {
@@ -315,7 +327,7 @@ mod plugin {
         };
         let written = reply["path"].as_str().unwrap_or(&file).to_string();
         let checked = resolve_material(data, &json!({}), &body, &flat).ok().map(|m| (m, check::check(m, &flat)));
-        show(&saved_filter()?)?;
+        refill()?;
         let summary = match &checked {
             Some((m, rows)) => {
                 show_checks(rows)?;
@@ -362,25 +374,19 @@ mod plugin {
         fn describe() -> Declarations {
             let button = |label: &str, entry: &str| ButtonSpec { label: label.into(), icon: None, entry: entry.into() };
             let column = |key: &str, label: &str, unit: Option<&str>| Column { key: key.into(), label: label.into(), unit: unit.map(Into::into) };
-            let show = Field {
-                key: "show".into(),
-                label: "Show".into(),
+            let choice = |key: &str, label: &str, choices: &[&str], on_change: &str| Field {
+                key: key.into(),
+                label: label.into(),
                 kind: FieldKind::Choice,
-                choices: FILTERS.iter().map(|f| f.to_string()).collect(),
-                on_change: Some("filter".into()),
+                choices: choices.iter().map(|c| c.to_string()).collect(),
+                on_change: Some(on_change.into()),
             };
+            let filter = FormSpec { bind: "/filter".into(), fields: vec![choice("show", "Show", &FILTERS, "filter"), choice("sort", "Sort", &SORTS, "sort")] };
             let message = Field { key: "message".into(), label: "Last action".into(), kind: FieldKind::Text, choices: vec![], on_change: None };
             let table = TableSpec {
                 bind: "/materials".into(),
                 row_id: "sku".into(),
-                columns: vec![
-                    column("name", "Material", None),
-                    column("thickness", "Thickness", Some("length")),
-                    column("gauge", "Gauge", None),
-                    column("k_factor", "K", None),
-                    column("radius", "Bend radius", Some("length")),
-                    column("density", "g/cm³", None),
-                ],
+                columns: vec![column("name", "Material", None), column("thickness", "Thickness", None)],
                 select: SelectionMode::Single,
                 on_select: None,
                 on_edit: Some("pick".into()),
@@ -398,7 +404,7 @@ mod plugin {
             // table takes the remaining height and anything below it can end up out of sight.
             let nodes = vec![
                 Node { widget: Widget::Group(vec![1, 2, 3, 4, 5]) },
-                Node { widget: Widget::Form(FormSpec { bind: "/filter".into(), fields: vec![show] }) },
+                Node { widget: Widget::Form(filter) },
                 Node { widget: Widget::Toolbar(vec![button("Apply…", "pick"), button("Make default rule", "use")]) },
                 Node { widget: Widget::Toolbar(vec![button("Check…", "check-pick"), button("Export…", "export-pick"), button("Refresh", "refresh")]) },
                 Node { widget: Widget::Form(FormSpec { bind: "/status".into(), fields: vec![message] }) },

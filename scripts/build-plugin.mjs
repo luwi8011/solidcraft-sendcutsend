@@ -18,7 +18,8 @@ const pkg = join(root, 'plugin', 'sendcutsend');
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opts });
 
 const pluginData = JSON.parse(await readFile(join(src, 'data', 'materials.json'), 'utf8'));
-const manifest = JSON.stringify(toManifest(pluginData), null, 2) + '\n';
+// Compact: SolidCraft caps plugin.json at 64 KiB as written, and indentation alone took half of it.
+const manifest = JSON.stringify(toManifest(pluginData)) + '\n';
 await mkdir(pkg, { recursive: true });
 await writeFile(join(pkg, 'plugin.json'), manifest);
 

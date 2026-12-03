@@ -1,5 +1,5 @@
 {"entry": "apply", "design": "plate.sc",
- "params": {"material": "ALU6061-063", "body": [{"type": "body", "name": "Plate"}]},
+ "params": {"kind": "6061 T6 Aluminum", "material": "ALU6061-063", "body": [{"type": "body", "name": "Plate"}]},
  "expect": {
    "reply": {"result": {"rule": null, "features": [], "physical_material": "SCS 6061 T6 Aluminum"}},
    "model": {"total": {"volume_mm3": 3750}, "bodies": [{"name": "Plate", "material": "SCS 6061 T6 Aluminum"}]}}}

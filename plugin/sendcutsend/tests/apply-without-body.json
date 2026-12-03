@@ -1,1 +1,1 @@
-{"entry": "apply", "design": "plate.sc", "params": {"material": "ALU-040", "body": []}, "expect": {"error": "invalid_input"}}
+{"entry": "apply", "design": "plate.sc", "params": {"kind": "5052 H32 Aluminum", "material": "ALU-040", "body": []}, "expect": {"error": "invalid_input"}}
