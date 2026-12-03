@@ -1,4 +1,4 @@
-# Handoff: SendCutSend for SolidCraft (2026-12-03)
+# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.1)
 
 Read first: [README.md](README.md) (usage, build, releasing, data), [PLAN.md](PLAN.md) (phases, decisions),
 workspace notes in `/config/workspace/AGENTS.md` (section "SolidCraft add-ons", tools list).
@@ -31,16 +31,24 @@ workspace notes in `/config/workspace/AGENTS.md` (section "SolidCraft add-ons", 
   ribbon slot `label` (Sheet Metal tab, short) and the `menu` slot name (drop-down, workspace ribbon,
   menus). The schema `title` stays for newer versions. See `placed()` in `scripts/plugin-manifest.mjs`.
 
-## Known rough edges (not fixed)
+## v0.3.1 (released 2026-12-03): the 0.3.0 rough edges
 
-- In a 1280×752 window the docked panel is short. The Check results table sits below the material table,
-  so you scroll or drag the panel taller to see it.
-- In Design, the panel (docked since install) shows "No rows yet." until **Materials panel** or
-  **Refresh** runs. Only the workspace fills it on entry.
-- Forms opened from the panel don't take the existing viewport selection; pick the body in the dialog.
+- **Panel too wide and too short on small screens.** The card is as wide as its widest row, so the
+  buttons are now two short rows (Apply…, Make default rule / Check…, Export…, Refresh). The status
+  line sits above two tabs, *Materials* and *Checks*: a table takes the remaining height.
+  Checked on the VM at 1280×752.
+- **Empty panel in Design.** SolidCraft 0.53 runs no plugin code when a panel appears, so now
+  Apply, Check and Export also fill the table, and a hint above the table says "Empty? Click
+  Refresh." The workspace still fills it on entry.
+- **Panel forms ignored the selection.** A form the plugin opens (`forms::open`) starts with no picks
+  in 0.53. `with_selected_body()` now reads `document.inspect`'s `selection` and passes the body.
+  Ribbon-opened forms already prefill natively.
+
+Still open:
+
 - Dialog headers show the plugin's long description (0.53 has no per-entry description).
-  A short `description` per entry schema would help on newer versions.
 - Buttons use the generic plug icon; entry icons (`x-solidcraft-icon`, SVG subset) are possible.
+- Columns are cramped in a narrow card; the table scrolls sideways.
 
 ## Windows VM testing notes (win11-kinect)
 
@@ -48,14 +56,16 @@ workspace notes in `/config/workspace/AGENTS.md` (section "SolidCraft add-ons", 
   When Lucas is logged in (explorer.exe in session 1), start it with a scheduled task (`-LogonType Interactive`)
   and launch with `SOLIDCRAFT_CONTROL_TOKEN=<hex>` + `--control 27878` (icacls fails to write the token
   file there). Tunnel with `ssh -L 27878:127.0.0.1:27878 win11-kinect`.
-- The solidcraft-mcmaster session also tests there, in `C:\Users\lucas\mcm-test`, on port 27900 with its own
-  data dirs. Don't touch it.
+- The solidcraft-mcmaster session tested there too (finished and cleaned up 2026-12-03).
 
 ## Next steps
 
-1. Lucas: install 0.3.0 from the release on the laptop (`cad-laptop`, offline all of 12-02/12-03), or
-   *Install from GitHub* `luwi8011/solidcraft-sendcutsend`.
-2. Optional polish from the list above (fill the panel in Design too, per-entry descriptions, icons).
+1. **Laptop:** 0.3.1 is installed in the running app (exports folder
+   `Documents\SolidCraft\SendCutSend`, updates from `luwi8011/solidcraft-sendcutsend`). The open window
+   still draws the old panel layout until SolidCraft restarts. It wasn't restarted because the "CZ75 Trigger"
+   design had unsaved changes. That window presented no frames over SSH, so it couldn't be screenshotted
+   or clicked.
+2. Optional polish from the list above.
 3. Phase 4 Workshop after Lucas signs in at workshop.solidcraft.io. Later ideas: PLAN.md.
 
 ## Commands (run from the project root)
