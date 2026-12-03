@@ -253,6 +253,10 @@ The Rust unit tests run natively with `cargo test` in `plugin/sendcutsend-src`.
 `npm run build:plugin` also fails if listing all materials would cost more than 1,000,000 fuel:
 that is SolidCraft's cap for the workspace's on-enter hook, which fills the table.
 
+Scripts and agents calling `sendcutsend.apply` or `sendcutsend.check` with a material pass both
+`kind` (the material name, e.g. `"5052 H32 Aluminum"`) and `material` (the SKU, e.g. `"ALU-040"`):
+the thickness choices depend on `kind`, so SolidCraft refuses a SKU without it.
+
 ## License and non-affiliation
 
 MIT: see [LICENSE](LICENSE). Copyright (c) 2026 Lucas Wilson.
