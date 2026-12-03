@@ -31,7 +31,8 @@ Sister project `solidcraft-mcmaster/` belongs to another session. Don't touch it
     the top-level `$defs.thickness`.
   - **Ribbon:**
     - Model › Plugins has one "SendCutSend" drop-down (`ribbon_groups`).
-    - The Sheet Metal tab has short buttons: Materials, Check, Export, Apply.
+    - The Sheet Metal tab buttons (Materials, Check, Export, Apply) were removed in 0.3.3 at Lucas's request; the
+      Model › Plugins drop-down covers them, and its **Materials panel** reopens a closed panel.
     - A **SendCutSend workspace** with its own ribbon tab, the panel on the right, and the browser kept.
       Its on-enter hook (`refresh`) fills the table.
   - **Physical material** `SCS <name>`: density, a look, and an engineering card.

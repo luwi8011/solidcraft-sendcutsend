@@ -56,10 +56,9 @@ Where to find it:
   the SendCutSend panel with the table already filled, keeps the browser, and has a ribbon tab
   with **Apply material**, **Materials panel**, **Check part** and **Export for SendCutSend**.
 - **Model** tab, **Plugins** group: one **SendCutSend** button whose drop-down lists the same four.
-- **Sheet Metal** tab, **SendCutSend** group: the same four, labelled **Materials**, **Apply**,
-  **Check** and **Export**.
 
-**Materials panel** opens the panel from Design; **Apply material** is a form that doesn't need it.
+**Materials panel** opens the panel from Design, and reopens it after you close it; **Apply
+material** is a form that doesn't need it.
 
 ### The panel
 

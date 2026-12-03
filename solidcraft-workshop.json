@@ -3,7 +3,7 @@
   "id": "sendcutsend",
   "name": "SendCutSend",
   "kind": "plugin",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "licence": "MIT",
   "min_app_version": "0.53.0",
   "summary": "SendCutSend's sheet materials and bend rules, plus a check and export for their upload.",

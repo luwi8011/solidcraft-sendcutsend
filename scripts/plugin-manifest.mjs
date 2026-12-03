@@ -3,7 +3,7 @@
 // `runtime.ui` must stay the same as `describe()` in plugin/sendcutsend-src/src/lib.rs.
 import { byThickness, thicknessLabel } from './plugin-data.mjs';
 
-export const PLUGIN_VERSION = '0.3.2';
+export const PLUGIN_VERSION = '0.3.3';
 // The panel's Show and Sort choices (FILTERS and SORTS in data.rs).
 export const FILTERS = ['Bendable', 'All', 'Aluminum', 'Brass', 'Copper', 'Stainless Steel', 'Steel', 'Titanium', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
 export const SORTS = ['Material', 'Thickness'];
@@ -12,11 +12,11 @@ const EMPTY_HINT = 'Empty? Click Refresh.';
 
 const empty = { type: 'object', properties: {} };
 const bodyField = { type: 'array', title: 'Body', minItems: 1, maxItems: 1, 'x-solidcraft-selection': { version: 1, accept: ['body'] } };
-// A Sheet Metal ribbon button `label` (short: that tab is crowded) named `title` elsewhere.
-// SolidCraft 0.53 labels Sheet Metal buttons with the ribbon slot's `label`, and names grouped and
-// workspace buttons and menu rows after the `menu` slot (a name other than File or Help adds no
-// menu of its own); later versions read the input schema's `title`, so entries set all three.
-const placed = (label, title) => [{ kind: 'ribbon', name: 'Sheet Metal', label }, { kind: 'menu', name: title }];
+// SolidCraft 0.53 names grouped and workspace buttons and menu rows after the `menu` slot (a name
+// other than File or Help adds no menu of its own); later versions read the input schema's `title`,
+// so entries set both. No `ribbon` slot: the Sheet Metal tab buttons were dropped in 0.3.3, and the
+// Model tab's SendCutSend drop-down (`ribbon_groups`) lists the same entries, Materials panel included.
+const named = (title) => [{ kind: 'menu', name: title }];
 
 export function toManifest(pluginData) {
   const date = pluginData.generated_at.slice(0, 10);
@@ -55,7 +55,7 @@ export function toManifest(pluginData) {
       // Export writes the upload file into a folder chosen at install; both export commands are in the `file` group.
       permissions: { command_groups: ['file'], files: [{ name: 'exports', read: true, write: true }] },
       entries: [
-        { name: 'panel', effect: 'read', input_schema: { ...empty, title: 'Materials panel' }, slots: placed('Materials', 'Materials panel') },
+        { name: 'panel', effect: 'read', input_schema: { ...empty, title: 'Materials panel' }, slots: named('Materials panel') },
         // Also the workspace's on_enter hook, which passes {"workspace": "sendcutsend"}.
         { name: 'refresh', effect: 'read', input_schema: { type: 'object', properties: { workspace: { type: 'string' } } } },
         { name: 'filter', effect: 'edit', input_schema: empty },
@@ -83,13 +83,13 @@ export function toManifest(pluginData) {
               material: { $ref: '#/$defs/thickness', 'x-solidcraft-visible-when': { not: { field: 'kind', eq: 'auto' } } },
             },
           },
-          slots: placed('Check', 'Check part'),
+          slots: named('Check part'),
         },
         {
           name: 'export',
           effect: 'edit',
           input_schema: { title: 'Export for SendCutSend', type: 'object', required: ['body'], properties: { body: bodyField } },
-          slots: placed('Export', 'Export for SendCutSend'),
+          slots: named('Export for SendCutSend'),
         },
         {
           name: 'apply',
@@ -106,7 +106,7 @@ export function toManifest(pluginData) {
               physical_material: { type: 'boolean', title: 'Assign its physical material (density)', default: true },
             },
           },
-          slots: placed('Apply', 'Apply material'),
+          slots: named('Apply material'),
         },
       ],
       // One "SendCutSend" button with a drop-down in the Model tab's Plugins group.
