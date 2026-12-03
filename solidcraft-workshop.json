@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "sendcutsend",
+  "name": "SendCutSend",
+  "kind": "plugin",
+  "version": "0.3.2",
+  "licence": "MIT",
+  "min_app_version": "0.53.0",
+  "summary": "SendCutSend's sheet materials and bend rules, plus a check and export for their upload.",
+  "description": "README.md",
+  "category": "productivity",
+  "tags": ["sendcutsend", "sheet-metal", "manufacturing", "dxf"],
+  "permissions": ["commands:file", "files:read", "files:write"],
+  "files": [
+    { "asset": "sendcutsend.zip", "role": "package" },
+    { "asset": "workspace.png", "role": "image" },
+    { "asset": "apply-dialog.png", "role": "image" },
+    { "asset": "checks.png", "role": "image" }
+  ]
+}
