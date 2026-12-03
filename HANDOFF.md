@@ -1,4 +1,4 @@
-# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.2 released)
+# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.3 released; laptop still on 0.3.2 until Lucas updates)
 
 Read first: [README.md](README.md) (usage, build, releasing, data), [PLAN.md](PLAN.md) (phases, decisions),
 `/config/workspace/AGENTS.md` (section "SolidCraft add-ons", tools list), `/config/workspace/cad/README.md`
