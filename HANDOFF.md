@@ -42,14 +42,14 @@ Sister project `solidcraft-mcmaster/` belongs to another session. Don't touch it
   - the two-step dialog prefilled from a table row;
   - Apply → "SCS G90 Galvanized 0.059 in (16 ga)";
   - Check results in the Checks tab.
-- **Laptop (`cad-laptop`):** 0.3.2 is installed into the running SolidCraft. Exports folder:
-  `C:\Users\lucas\Documents\SolidCraft\SendCutSend`; updates come from the repo. Still pending (see Next steps).
+- **Laptop (`cad-laptop`):** 0.3.2 is installed and live. On 2026-12-03 the dirty "Untitled" design was saved as
+  `C:\Users\lucas\Documents\SolidCraft\Untitled-2026-12-03.sc` (Lucas's choice), SolidCraft was restarted, and both
+  designs were reopened; the `refresh` entry answers with the 0.3.2 fields (`filter`, `sort`). Exports folder:
+  `C:\Users\lucas\Documents\SolidCraft\SendCutSend`; updates come from the repo.
 
 ## Next steps
 
-1. **Laptop restart.** Lucas restarts SolidCraft (an "Untitled" design had unsaved changes, so it wasn't
-   restarted for him). After that, the 0.3.2 panel and dialogs show. Optionally confirm over the control
-   channel: `plugin.list` shows sendcutsend 0.3.2, and the handles include `dialog:Sort`.
+1. ~~Laptop restart~~ done 2026-12-03.
 2. **Open polish** (only if Lucas asks):
    - dialog headers show the plugin's long description (0.53 has no per-entry description);
    - buttons use the generic plug icon (`x-solidcraft-icon` SVGs are possible);
@@ -123,4 +123,10 @@ Fuel per entry: `RUST_LOG=debug /config/.cache/solidcraft/cli/0.53.0/solidcraft-
   - The token is in `%LOCALAPPDATA%\SolidCraft\control\27878.token`.
   - Its window often presents no frames over SSH (no screenshots or clicks). Only control-channel reads work.
   - Never close or restart his app while a design is dirty (`ui.documents`).
+  - To restart SolidCraft in his desktop session: `app.quit` over the control channel (only when no design is
+    dirty), then a `schtasks /IT` task running a `.cmd` that `start`s `solidcraft.exe <design.sc>`. The laptop is often
+    on battery, and schtasks tasks default to "AC power only" (they sit in *Queued*): set
+    `New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries` before running. Delete the task after.
+  - Easiest control from here: `o2ctl mcp mount solidcraft -- ssh -o BatchMode=yes cad-laptop "solidcraft-cli mcp --compact --allow-any-path"`,
+    then `call_command` (`document.list`, `plugin.list`, `file.save_as`, `doc.open` with `new_tab`).
 - **Hashline edits:** a range that ends right before a line repeated in the body is refused. Split big multi-hunk edits on `lib.rs`.
