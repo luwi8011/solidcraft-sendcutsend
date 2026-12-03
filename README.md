@@ -46,8 +46,16 @@ Then, on the confirmation screen, which asks for two things:
 Choose **Install**. SolidCraft's plugin update check reads this repo's latest release, so it
 offers new versions as they come.
 
-The **Sheet Metal** tab then gets three buttons: **panel** (opens the SendCutSend panel),
-**check** and **export**. **apply** is there too, as a form that doesn't need the panel.
+Where to find it:
+
+- **SendCutSend workspace**: pick it in the workspace switcher (beside Design and Render). It opens
+  the SendCutSend panel with the table already filled, keeps the browser, and has a ribbon tab
+  with **Apply material**, **Materials panel**, **Check part** and **Export for SendCutSend**.
+- **Model** tab, **Plugins** group: one **SendCutSend** button whose drop-down lists the same four.
+- **Sheet Metal** tab, **SendCutSend** group: the same four, labelled **Materials**, **Apply**,
+  **Check** and **Export**.
+
+**Materials panel** opens the panel from Design; **Apply material** is a form that doesn't need it.
 
 ### The panel
 
@@ -221,7 +229,7 @@ Layout:
 | Path | What it is |
 |---|---|
 | `scripts/` | Node scripts: pack and data generators, manifest generator, build, checks |
-| `plugin/sendcutsend-src/` | The plugin's Rust crate. `src/data.rs` holds the materials, `src/check.rs` the checks, `src/lib.rs` the SolidCraft glue. `wit/plugin.wit` is copied from SolidCraft v0.53.0, and `data/materials.json` is generated. |
+| `plugin/sendcutsend-src/` | The plugin's Rust crate. `src/data.rs` holds the materials, `src/check.rs` the checks, `src/lib.rs` the SolidCraft glue. `wit/plugin.wit` is copied from SolidCraft v0.53.0. `data/materials.json` and `data/table.rs` (the panel's rows, compiled in) are generated. |
 | `plugin/sendcutsend/` | The package: the generated `plugin.json`, the built `sendcutsend.wasm`, and `tests/` (cases and test designs for `solidcraft-cli plugin test`) |
 | `plugin/fixtures/` | The scripts that made the test designs: `solidcraft-cli run plugin/fixtures/<name>.json --save plugin/sendcutsend/tests/<name>.sc` |
 
@@ -232,6 +240,8 @@ Requirements:
 - `solidcraft-cli`: set `SOLIDCRAFT_CLI`, have it on PATH, or run `uvx solidcraft --version` once
 
 The Rust unit tests run natively with `cargo test` in `plugin/sendcutsend-src`.
+`npm run build:plugin` also fails if listing all materials would cost more than 1,000,000 fuel:
+that is SolidCraft's cap for the workspace's on-enter hook, which fills the table.
 
 ## License and non-affiliation
 

@@ -3,8 +3,9 @@
 // component, `solidcraft-cli plugin check` + `plugin test`, then dist/sendcutsend-<version>.zip.
 // Needs: Rust with the wasm32-unknown-unknown target, wasm-tools, solidcraft-cli (see README).
 // Run `npm run build` (or `update`) first so the plugin's data is current.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
+import { readFile, writeFile, mkdir, mkdtemp, cp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { crc32 } from 'node:zlib';
@@ -27,6 +28,29 @@ run('wasm-tools', ['component', 'new', join(src, 'target/wasm32-unknown-unknown/
 const cli = await findCli();
 run(cli, ['plugin', 'check', pkg]);
 run(cli, ['plugin', 'test', pkg, '--require-cases']);
+
+// The workspace's on-enter hook (`refresh`) gets at most 1,000,000 fuel. Its worst case is the
+// longest list, "All": run `filter` with it (refresh's work plus saving the choice) under that cap.
+const hookFuel = 1_000_000;
+const scratch = await mkdtemp(join(tmpdir(), 'scs-hook-'));
+try {
+  const limited = JSON.parse(manifest);
+  limited.runtime.limits.fuel = hookFuel;
+  await writeFile(join(scratch, 'plugin.json'), JSON.stringify(limited));
+  await cp(join(pkg, 'sendcutsend.wasm'), join(scratch, 'sendcutsend.wasm'));
+  await mkdir(join(scratch, 'tests'));
+  await writeFile(join(scratch, 'tests', 'hook-all.json'), JSON.stringify({ entry: 'filter', params: { value: 'All' }, expect: { reply: { result: { filter: 'All' } } } }));
+  // Entries without a case also run here, with defaults, and some of those fail; only hook-all counts.
+  const { stdout, stderr } = spawnSync(cli, ['plugin', 'test', scratch], { encoding: 'utf8' });
+  if (!/^pass\s+hook-all/m.test(stdout)) throw new Error(`${stdout}${stderr}`.split('\n').filter((l) => l.includes('hook-all')).join('\n') || stderr);
+  console.log(`on-enter hook: listing all ${pluginData.materials.length} materials fits in ${hookFuel.toLocaleString('en-US')} fuel`);
+} catch (e) {
+  console.error(`The workspace's on-enter hook would run out of fuel listing all materials (cap ${hookFuel}); make show() cheaper.\n${e.message}`);
+  process.exitCode = 1;
+} finally {
+  await rm(scratch, { recursive: true, force: true });
+}
+if (process.exitCode) process.exit();
 
 // The installable package: plugin.json and the component, without tests (a stored zip).
 const files = [['plugin.json', Buffer.from(manifest)], ['sendcutsend.wasm', await readFile(join(pkg, 'sendcutsend.wasm'))]];

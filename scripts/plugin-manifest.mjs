@@ -8,6 +8,11 @@ export const FILTERS = ['Bendable', 'All', 'Metals', 'Plastics', 'Composites', '
 const label = (m) => (m.gauge ? `${m.name} ${m.thickness} in (${m.gauge} ga)` : `${m.name} ${m.thickness} in`);
 const empty = { type: 'object', properties: {} };
 const bodyField = { type: 'array', title: 'Body', minItems: 1, maxItems: 1, 'x-solidcraft-selection': { version: 1, accept: ['body'] } };
+// A Sheet Metal ribbon button `label` (short: that tab is crowded) named `title` elsewhere.
+// SolidCraft 0.53 labels Sheet Metal buttons with the ribbon slot's `label`, and names grouped and
+// workspace buttons and menu rows after the `menu` slot (a name other than File or Help adds no
+// menu of its own); later versions read the input schema's `title`, so entries set all three.
+const placed = (label, title) => [{ kind: 'ribbon', name: 'Sheet Metal', label }, { kind: 'menu', name: title }];
 
 export function toManifest(pluginData) {
   const date = pluginData.generated_at.slice(0, 10);
@@ -37,7 +42,7 @@ export function toManifest(pluginData) {
       // Export writes the upload file into a folder chosen at install; both export commands are in the `file` group.
       permissions: { command_groups: ['file'], files: [{ name: 'exports', read: true, write: true }] },
       entries: [
-        { name: 'panel', effect: 'read', input_schema: { ...empty, title: 'Materials panel' }, slots: [{ kind: 'ribbon', name: 'Sheet Metal' }] },
+        { name: 'panel', effect: 'read', input_schema: { ...empty, title: 'Materials panel' }, slots: placed('Materials', 'Materials panel') },
         // Also the workspace's on_enter hook, which passes {"workspace": "sendcutsend"}.
         { name: 'refresh', effect: 'read', input_schema: { type: 'object', properties: { workspace: { type: 'string' } } } },
         { name: 'filter', effect: 'edit', input_schema: empty },
@@ -63,13 +68,13 @@ export function toManifest(pluginData) {
               },
             },
           },
-          slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
+          slots: placed('Check', 'Check part'),
         },
         {
           name: 'export',
           effect: 'edit',
           input_schema: { title: 'Export for SendCutSend', type: 'object', required: ['body'], properties: { body: bodyField } },
-          slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
+          slots: placed('Export', 'Export for SendCutSend'),
         },
         {
           name: 'apply',
@@ -85,7 +90,7 @@ export function toManifest(pluginData) {
               physical_material: { type: 'boolean', title: 'Assign its physical material (density)', default: true },
             },
           },
-          slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
+          slots: placed('Apply', 'Apply material'),
         },
       ],
       // One "SendCutSend" button with a drop-down in the Model tab's Plugins group.

@@ -49,7 +49,12 @@
         "slots": [
           {
             "kind": "ribbon",
-            "name": "Sheet Metal"
+            "name": "Sheet Metal",
+            "label": "Materials"
+          },
+          {
+            "kind": "menu",
+            "name": "Materials panel"
           }
         ]
       },
@@ -867,7 +872,12 @@
         "slots": [
           {
             "kind": "ribbon",
-            "name": "Sheet Metal"
+            "name": "Sheet Metal",
+            "label": "Check"
+          },
+          {
+            "kind": "menu",
+            "name": "Check part"
           }
         ]
       },
@@ -898,7 +908,12 @@
         "slots": [
           {
             "kind": "ribbon",
-            "name": "Sheet Metal"
+            "name": "Sheet Metal",
+            "label": "Export"
+          },
+          {
+            "kind": "menu",
+            "name": "Export for SendCutSend"
           }
         ]
       },
@@ -1670,7 +1685,12 @@
         "slots": [
           {
             "kind": "ribbon",
-            "name": "Sheet Metal"
+            "name": "Sheet Metal",
+            "label": "Apply"
+          },
+          {
+            "kind": "menu",
+            "name": "Apply material"
           }
         ]
       }

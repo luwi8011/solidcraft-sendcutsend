@@ -12,7 +12,6 @@ pub const DEFAULT_FILTER: &str = "Bendable";
 
 #[derive(Deserialize)]
 pub struct Data {
-    pub generated_at: String,
     pub materials: Vec<Material>,
 }
 
@@ -64,6 +63,50 @@ pub fn load() -> Data {
     serde_json::from_str(include_str!("../data/materials.json")).expect("bundled materials.json is valid")
 }
 
+/// One row of the panel's material table. The rows are compiled in (`data/table.rs`, written with
+/// materials.json) so listing them parses nothing: a workspace's on-enter hook gets 1,000,000 fuel,
+/// and parsing materials.json takes more than ten times that.
+pub struct Row {
+    pub sku: &'static str,
+    pub name: &'static str,
+    pub group: &'static str,
+    pub thickness_mm: Option<f64>,
+    pub gauge: Option<&'static str>,
+    /// Only bendable materials have one.
+    pub k_factor: Option<&'static str>,
+    pub radius_mm: Option<f64>,
+    pub density: Option<f64>,
+}
+
+include!("../data/table.rs");
+
+/// The rows a Show choice lists; an unknown choice lists the bendable ones.
+pub fn rows(filter: &str) -> impl Iterator<Item = &'static Row> {
+    let filter = if FILTERS.contains(&filter) { filter } else { DEFAULT_FILTER };
+    ROWS.iter().filter(move |r| match filter {
+        "Bendable" => r.k_factor.is_some(),
+        "All" => true,
+        group => r.group == group,
+    })
+}
+
+/// Append `/materials/<i>/`, the prefix of row `i`'s cells in the panel data, without `format!`.
+pub fn push_row_path(out: &mut String, i: usize) {
+    let mut digits = [0u8; 20];
+    let (mut n, mut at) = (i, digits.len());
+    loop {
+        at -= 1;
+        digits[at] = b'0' + (n % 10) as u8;
+        n /= 10;
+        if n == 0 {
+            break;
+        }
+    }
+    out.push_str("/materials/");
+    out.extend(digits[at..].iter().map(|&d| d as char));
+    out.push('/');
+}
+
 fn inches_to_mm(s: &str) -> Option<f64> {
     s.trim().parse::<f64>().ok().map(|v| v * MM_PER_IN)
 }
@@ -71,24 +114,6 @@ fn inches_to_mm(s: &str) -> Option<f64> {
 impl Data {
     pub fn find(&self, sku: &str) -> Option<&Material> {
         self.materials.iter().find(|m| m.sku.eq_ignore_ascii_case(sku.trim()))
-    }
-
-    /// The materials a Show choice lists; an unknown choice lists the bendable ones.
-    pub fn filtered(&self, filter: &str) -> Vec<&Material> {
-        let filter = if FILTERS.contains(&filter) { filter } else { DEFAULT_FILTER };
-        self.materials
-            .iter()
-            .filter(|m| match filter {
-                "Bendable" => m.bend.is_some(),
-                "All" => true,
-                group => m.group == group,
-            })
-            .collect()
-    }
-
-    /// The specs' date, for the panel's footer.
-    pub fn date(&self) -> &str {
-        self.generated_at.get(..10).unwrap_or(&self.generated_at)
     }
 }
 
@@ -236,13 +261,24 @@ mod tests {
     }
 
     #[test]
-    fn filters() {
+    fn table_matches_materials_and_filters() {
         let data = load();
-        let bendable = data.filtered("Bendable");
-        assert!(!bendable.is_empty() && bendable.iter().all(|m| m.bend.is_some()));
-        assert_eq!(data.filtered("All").len(), data.materials.len());
-        assert!(data.filtered("Metals").iter().all(|m| m.group == "Metals"));
-        assert_eq!(data.filtered("no such group").len(), bendable.len());
+        assert_eq!(ROWS.len(), data.materials.len());
+        for (r, m) in ROWS.iter().zip(&data.materials) {
+            assert_eq!((r.sku, r.name, r.group, r.gauge), (m.sku.as_str(), m.name.as_str(), m.group.as_str(), m.gauge.as_deref()));
+            assert_eq!((r.thickness_mm, r.radius_mm, r.density), (m.thickness_mm(), m.radius_mm(), m.density_g_cm3), "{}", m.sku);
+            assert_eq!(r.k_factor, m.bend.as_ref().map(|b| b.k_factor.as_str()));
+        }
+        let bendable = rows("Bendable").count();
+        assert_eq!(bendable, data.materials.iter().filter(|m| m.bend.is_some()).count());
+        assert_eq!(rows("All").count(), ROWS.len());
+        assert!(rows("Metals").all(|r| r.group == "Metals"));
+        assert_eq!(rows("no such group").count(), bendable);
+        let mut path = String::new();
+        for i in [0, 9, 10, 180] {
+            push_row_path(&mut path, i);
+        }
+        assert_eq!(path, "/materials/0//materials/9//materials/10//materials/180/");
     }
 
     #[test]

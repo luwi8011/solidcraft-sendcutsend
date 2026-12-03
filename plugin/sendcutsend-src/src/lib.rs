@@ -7,11 +7,11 @@ pub mod data;
 
 #[cfg(target_arch = "wasm32")]
 mod plugin {
-    wit_bindgen::generate!({ path: "wit", world: "panel-plugin" });
+    wit_bindgen::generate!({ path: "wit", world: "panel-plugin", ownership: Borrowing { duplicate_if_necessary: true } });
 
     use crate::check::{self, Outcome};
     use crate::data::{self, DEFAULT_FILTER, FILTERS, Material};
-    use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
+    use craft::plugin::types::{Datum, FieldFailure, PluginError, ValueParam as Cell};
     use craft::plugin::ui::{
         self, ButtonSpec, Column, Declarations, DesignKind, DockZone, Field, FieldKind, FormSpec, Layout, Node, PanelSpec, RibbonGroup,
         RibbonTab, SelectionMode, TableSpec, UiEvent, Widget, WorkspaceSpec,
@@ -26,18 +26,20 @@ mod plugin {
     impl exports::craft::plugin::entry::Guest for Plugin {
         fn execute(entry: String, params: String) -> Result<String, PluginError> {
             let params: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
-            let data = data::load();
+            // Parsed only by the entries that need more than the panel's table (see data::Row).
+            let data = std::cell::LazyCell::new(data::load);
             let reply = match entry.as_str() {
                 "panel" => {
                     ui::show_panel(PANEL, true)?;
                     let filter = saved_filter()?;
-                    let rows = show(&data, &filter)?;
-                    status(&format!("SendCutSend specs of {}: {rows} materials shown.", data.date()))?;
+                    let rows = show(&filter)?;
+                    status(&format!("SendCutSend specs of {}: {rows} materials shown.", data::DATE))?;
                     json!({"filter": filter, "rows": rows})
                 }
+                // Also the SendCutSend workspace's on-enter hook, which has 1,000,000 fuel.
                 "refresh" => {
                     let filter = saved_filter()?;
-                    json!({"filter": filter, "rows": show(&data, &filter)?})
+                    json!({"filter": filter, "rows": show(&filter)?})
                 }
                 // The Show choice changed: remember it for this user and list its materials.
                 "filter" => {
@@ -48,7 +50,7 @@ mod plugin {
                         invalid("filter", format!("`{wanted}` is not one of {}", FILTERS.join(", ")))
                     })?;
                     user_storage::set("filter", &json!(filter).to_string())?;
-                    json!({"filter": filter, "rows": show(&data, filter)?})
+                    json!({"filter": filter, "rows": show(filter)?})
                 }
                 // Apply to body…: open Apply's form with the material picked in the table; the
                 // form's body field starts with the viewport's selected body.
@@ -182,19 +184,44 @@ mod plugin {
     }
 
     /// Fill the panel: the Show choice and one table row per material it lists. Returns the row count.
-    fn show(data: &data::Data, filter: &str) -> Result<usize, PluginError> {
-        let rows = data.filtered(filter);
-        let mut cells = vec![Datum { path: "/filter/show".into(), value: Cell::Text(filter.into()) }];
+    /// The SendCutSend workspace's on-enter hook runs this with 1,000,000 fuel, and each allocation
+    /// costs about 600, so the cells borrow the compiled-in rows and all their paths share one string.
+    fn show(filter: &str) -> Result<usize, PluginError> {
+        const KEYS: [&str; 7] = ["sku", "name", "thickness", "gauge", "k_factor", "radius", "density"];
+        let rows: Vec<&data::Row> = data::rows(filter).collect();
+        let mut paths = String::with_capacity(rows.len() * KEYS.len() * 24);
+        let mut ends = Vec::with_capacity(rows.len() * KEYS.len());
+        for i in 0..rows.len() {
+            let prefix = paths.len();
+            data::push_row_path(&mut paths, i);
+            let prefix = prefix..paths.len();
+            for (k, key) in KEYS.iter().enumerate() {
+                if k > 0 {
+                    paths.extend_from_within(prefix.clone());
+                }
+                paths.push_str(key);
+                ends.push(paths.len());
+            }
+        }
         let number = |v: Option<f64>| v.map_or(Cell::None, Cell::Number);
-        for (i, m) in rows.iter().enumerate() {
-            let mut cell = |key: &str, value: Cell| cells.push(Datum { path: format!("/materials/{i}/{key}"), value });
-            cell("sku", Cell::Text(m.sku.clone()));
-            cell("name", Cell::Text(m.name.clone()));
-            cell("thickness", number(m.thickness_mm()));
-            cell("gauge", m.gauge.clone().map_or(Cell::None, Cell::Text));
-            cell("k_factor", m.bend.as_ref().map_or(Cell::Text("not bent".into()), |b| Cell::Text(b.k_factor.clone())));
-            cell("radius", number(m.radius_mm()));
-            cell("density", number(m.density_g_cm3));
+        let text = |v: Option<&'static str>| v.map_or(Cell::None, Cell::Text);
+        let mut cells = Vec::with_capacity(1 + ends.len());
+        cells.push(Datum { path: "/filter/show", value: Cell::Text(filter) });
+        let (mut ends, mut start) = (ends.into_iter(), 0);
+        for r in &rows {
+            let values = [
+                Cell::Text(r.sku),
+                Cell::Text(r.name),
+                number(r.thickness_mm),
+                text(r.gauge),
+                Cell::Text(r.k_factor.unwrap_or("not bent")),
+                number(r.radius_mm),
+                number(r.density),
+            ];
+            for (value, end) in values.into_iter().zip(ends.by_ref()) {
+                cells.push(Datum { path: &paths[start..end], value });
+                start = end;
+            }
         }
         ui::clear_data(PANEL)?;
         ui::set_data(PANEL, &cells)?;
@@ -202,7 +229,7 @@ mod plugin {
     }
 
     fn status(message: &str) -> Result<(), PluginError> {
-        ui::set_data(PANEL, &[Datum { path: "/status/message".into(), value: Cell::Text(message.into()) }])
+        ui::set_data(PANEL, &[Datum { path: "/status/message", value: Cell::Text(message) }])
     }
 
     fn flat_pattern(body: &str) -> Result<Value, PluginError> {
@@ -283,24 +310,27 @@ mod plugin {
     }
 
     fn show_checks(rows: &[check::Row]) -> Result<(), PluginError> {
-        let mut cells = Vec::new();
+        let ids: Vec<String> = (0..rows.len()).map(|i| format!("c{i}")).collect();
+        let (mut paths, mut values) = (Vec::new(), Vec::new());
         for (i, r) in rows.iter().enumerate() {
             let result = match r.result {
                 Outcome::Pass => "pass",
                 Outcome::Fail => "FAIL",
                 Outcome::Info => "info",
             };
-            let values = [("id", format!("c{i}")), ("check", r.check.clone()), ("result", result.to_string()), ("value", r.value.clone()), ("limit", r.limit.clone())];
-            for (key, value) in values {
-                cells.push(Datum { path: format!("/checks/{i}/{key}"), value: Cell::Text(value) });
+            for (key, value) in [("id", ids[i].as_str()), ("check", &r.check), ("result", result), ("value", &r.value), ("limit", &r.limit)] {
+                paths.push(format!("/checks/{i}/{key}"));
+                values.push(Cell::Text(value));
             }
         }
         // Blank the rows a longer earlier check left past this one's last.
         for i in rows.len()..rows.len() + 40 {
             for key in ["id", "check", "result", "value", "limit"] {
-                cells.push(Datum { path: format!("/checks/{i}/{key}"), value: Cell::None });
+                paths.push(format!("/checks/{i}/{key}"));
+                values.push(Cell::None);
             }
         }
+        let cells: Vec<Datum> = paths.iter().zip(values).map(|(path, value)| Datum { path, value }).collect();
         ui::set_data(PANEL, &cells)
     }
 

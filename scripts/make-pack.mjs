@@ -10,7 +10,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { SPECS_URL, toPack, validatePack, diffPacks } from './pack.mjs';
-import { CATALOG_URL, toPluginData } from './plugin-data.mjs';
+import { CATALOG_URL, toPluginData, toPanelTable } from './plugin-data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const specsPath = join(root, 'data', 'sendcutsend-specs.json');
@@ -18,6 +18,7 @@ const catalogPath = join(root, 'data', 'sendcutsend-catalog.json');
 const packPath = join(root, 'packs', 'sendcutsend.sheet-rules.json');
 const changesPath = join(root, 'packs', 'CHANGES.md');
 const pluginDataPath = join(root, 'plugin', 'sendcutsend-src', 'data', 'materials.json');
+const panelTablePath = join(root, 'plugin', 'sendcutsend-src', 'data', 'table.rs');
 const rel = (p) => relative(process.cwd(), p);
 
 if (process.argv.includes('--fetch')) {
@@ -60,6 +61,7 @@ const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
 const pluginData = toPluginData(specs, catalog);
 await mkdir(dirname(pluginDataPath), { recursive: true });
 await writeFile(pluginDataPath, JSON.stringify(pluginData) + '\n');
+await writeFile(panelTablePath, toPanelTable(pluginData));
 
 console.log(`${rel(packPath)}: ${pack.rules.length} rules, ${pack.sources.length} sources (specs generated ${specs._meta.generated_at})`);
 console.log(`${rel(pluginDataPath)}: ${pluginData.materials.length} sheet materials, ${pluginData.materials.filter((m) => m.bend).length} bendable`);
