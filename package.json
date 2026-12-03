@@ -1,6 +1,6 @@
 {
   "name": "solidcraft-sendcutsend",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "SendCutSend materials, bending rules and manufacturability checks for SolidCraft",
   "license": "MIT",
   "author": "Lucas Wilson",

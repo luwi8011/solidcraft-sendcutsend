@@ -3,7 +3,7 @@
 // `runtime.ui` must stay the same as `describe()` in plugin/sendcutsend-src/src/lib.rs.
 import { byThickness, thicknessLabel } from './plugin-data.mjs';
 
-export const PLUGIN_VERSION = '0.3.3';
+export const PLUGIN_VERSION = '0.3.4';
 // The panel's Show and Sort choices (FILTERS and SORTS in data.rs).
 export const FILTERS = ['Bendable', 'All', 'Aluminum', 'Brass', 'Copper', 'Stainless Steel', 'Steel', 'Titanium', 'Plastics', 'Composites', 'Wood and MDF', 'Rubber and Gasket'];
 export const SORTS = ['Material', 'Thickness'];
@@ -34,6 +34,9 @@ export function toManifest(pluginData) {
     version: PLUGIN_VERSION,
     description: `SendCutSend's sheet materials (specs of ${date}): apply a material's bending rule and density, check a part against SendCutSend's limits, and export the file to upload.`,
     capabilities: ['commands@0.2', 'ui@0.1', 'forms@0.1', 'user-storage@0.1'],
+    // SolidCraft checks this repo's latest release and offers Update on the plugin's card, also for
+    // a plugin installed from the zip (without it, only Install from URL records the repo).
+    updates: { github: 'luwi8011/solidcraft-sendcutsend' },
     // Shared by Apply and Check: the thicknesses of the chosen `kind`, thinnest first.
     $defs: { thickness: { type: 'string', title: 'Thickness', oneOf: thicknesses } },
     runtime: {

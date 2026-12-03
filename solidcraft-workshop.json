@@ -3,7 +3,7 @@
   "id": "sendcutsend",
   "name": "SendCutSend",
   "kind": "plugin",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "licence": "MIT",
   "min_app_version": "0.53.0",
   "summary": "SendCutSend's sheet materials and bend rules, plus a check and export for their upload.",
@@ -13,8 +13,8 @@
   "permissions": ["commands:file", "files:read", "files:write"],
   "files": [
     { "asset": "sendcutsend.zip", "role": "package" },
-    { "asset": "workspace.png", "role": "image" },
-    { "asset": "apply-dialog.png", "role": "image" },
-    { "asset": "checks.png", "role": "image" }
+    { "path": "docs/screenshots/workspace.png", "role": "image" },
+    { "path": "docs/screenshots/apply-dialog.png", "role": "image" },
+    { "path": "docs/screenshots/checks.png", "role": "image" }
   ]
 }

@@ -31,15 +31,18 @@ Windows SmartScreen doesn't apply to it. It is not code-signed; SolidCraft shows
 
 ### Install
 
-Either:
+Any of these:
 
-1. Download [`sendcutsend.zip`](https://github.com/luwi8011/solidcraft-sendcutsend/releases/latest/download/sendcutsend.zip).
-2. In SolidCraft, open **Preferences › Plugins**, choose **Install plugin…**, and pick the zip.
-
-or, without downloading anything:
-
-1. In SolidCraft, open **Preferences › Plugins** and choose **Install from GitHub**.
-2. Enter `luwi8011/solidcraft-sendcutsend`.
+- **From the Workshop:** on the [Workshop page](https://workshop.solidcraft.io/plugin/luwi8011/sendcutsend),
+  click **Open in SolidCraft**. The install screen shows it as **Unverified**: listed after the
+  Workshop's automatic checks, not reviewed by the SolidCraft team.
+- **From the zip:** download
+  [`sendcutsend.zip`](https://github.com/luwi8011/solidcraft-sendcutsend/releases/latest/download/sendcutsend.zip),
+  then in SolidCraft open **Preferences › Plugins**, choose **Install plugin…**, and pick the zip.
+- **From GitHub:** in **Preferences › Plugins** choose **Install from URL…**, enter
+  `luwi8011/solidcraft-sendcutsend` and choose **Review package**. The install screen then says
+  "Not in the Workshop, not reviewed": that's a warning SolidCraft shows for every GitHub install,
+  not a refusal.
 
 Then, on the confirmation screen, which asks for two things:
 
@@ -47,8 +50,9 @@ Then, on the confirmation screen, which asks for two things:
 - an **exports** folder: pick where the upload files should go, e.g.
   `Documents\SolidCraft\SendCutSend`.
 
-Choose **Install**. SolidCraft's plugin update check reads this repo's latest release, so it
-offers new versions as they come.
+Choose **Install**; it stays greyed out until the exports folder is filled in. SolidCraft checks
+this repo's latest release at start and once a day, and shows **Update to …** on the plugin's card
+(0.3.4 and later, however it was installed).
 
 Where to find it:
 

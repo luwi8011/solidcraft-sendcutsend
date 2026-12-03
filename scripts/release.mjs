@@ -53,7 +53,7 @@ const notes = `SendCutSend for SolidCraft ${PLUGIN_VERSION}. Needs SolidCraft 0.
 2. In SolidCraft open Preferences > Plugins > Install plugin... and pick the zip.
 3. Pick a folder for the exports and choose Install.
 
-Or in SolidCraft choose Install from GitHub and enter \`luwi8011/solidcraft-sendcutsend\`.
+Or install it from the SolidCraft Workshop (https://workshop.solidcraft.io/plugin/luwi8011/sendcutsend, Open in SolidCraft), or in SolidCraft choose Preferences > Plugins > Install from URL... and enter \`luwi8011/solidcraft-sendcutsend\`.
 
 This is an early version. It is unsigned and tested in automated tests, not yet on many machines. Not affiliated with SendCutSend or Tangency Labs.
 `;
