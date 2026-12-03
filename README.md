@@ -12,6 +12,8 @@ work with SolidCraft 0.53 or newer.
 
 This is an early (0.x) version. It is tested in automated tests, but not yet on many machines.
 
+![The SendCutSend workspace: the material table beside a sheet metal bracket](docs/screenshots/workspace.png)
+
 ## Download
 
 - **Plugin:** [sendcutsend.zip](https://github.com/luwi8011/solidcraft-sendcutsend/releases/latest/download/sendcutsend.zip)
@@ -59,6 +61,8 @@ Where to find it:
 
 ### The panel
 
+![Apply material: the form opens with the selected row's material and thickness](docs/screenshots/apply-dialog.png)
+
 - **Show**: which materials the table lists. You can choose:
   - **Bendable** (the default): the 56 materials and thicknesses SendCutSend bends
   - **All**: all 181 sheet materials
@@ -101,6 +105,8 @@ Where to find it:
   fill it by themselves.
 
 ### What "Check" checks
+
+![The Checks tab after checking the bracket against 5052 H32 Aluminum](docs/screenshots/checks.png)
 
 The check unfolds the body. It finds the SendCutSend material to check against in this order:
 
