@@ -43,7 +43,8 @@
         "effect": "read",
         "input_schema": {
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "title": "Materials panel"
         },
         "slots": [
           {
@@ -57,7 +58,11 @@
         "effect": "read",
         "input_schema": {
           "type": "object",
-          "properties": {}
+          "properties": {
+            "workspace": {
+              "type": "string"
+            }
+          }
         }
       },
       {
@@ -104,6 +109,7 @@
         "name": "check",
         "effect": "edit",
         "input_schema": {
+          "title": "Check part",
           "type": "object",
           "required": [
             "body"
@@ -869,6 +875,7 @@
         "name": "export",
         "effect": "edit",
         "input_schema": {
+          "title": "Export for SendCutSend",
           "type": "object",
           "required": [
             "body"
@@ -899,6 +906,7 @@
         "name": "apply",
         "effect": "edit",
         "input_schema": {
+          "title": "Apply material",
           "type": "object",
           "required": [
             "material",
@@ -1667,6 +1675,17 @@
         ]
       }
     ],
+    "ribbon_groups": [
+      {
+        "label": "SendCutSend",
+        "entries": [
+          "panel",
+          "apply",
+          "check",
+          "export"
+        ]
+      }
+    ],
     "ui": {
       "ui_version": 1,
       "panels": [
@@ -1842,7 +1861,50 @@
           }
         }
       ],
-      "workspaces": []
+      "workspaces": [
+        {
+          "id": "sendcutsend",
+          "name": "SendCutSend",
+          "icon": "flange",
+          "applies_to": [
+            "part"
+          ],
+          "ribbon": [
+            {
+              "name": "SendCutSend",
+              "groups": [
+                {
+                  "name": "Material",
+                  "entries": [
+                    "apply",
+                    "panel"
+                  ]
+                },
+                {
+                  "name": "Part",
+                  "entries": [
+                    "check",
+                    "export"
+                  ]
+                }
+              ]
+            }
+          ],
+          "panels": [
+            [
+              "right",
+              [
+                "sendcutsend"
+              ]
+            ]
+          ],
+          "builtin_panels": [
+            "browser"
+          ],
+          "on_enter": "refresh",
+          "on_exit": null
+        }
+      ]
     },
     "limits": {
       "fuel": 2000000000,

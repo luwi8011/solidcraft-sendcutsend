@@ -37,8 +37,9 @@ export function toManifest(pluginData) {
       // Export writes the upload file into a folder chosen at install; both export commands are in the `file` group.
       permissions: { command_groups: ['file'], files: [{ name: 'exports', read: true, write: true }] },
       entries: [
-        { name: 'panel', effect: 'read', input_schema: empty, slots: [{ kind: 'ribbon', name: 'Sheet Metal' }] },
-        { name: 'refresh', effect: 'read', input_schema: empty },
+        { name: 'panel', effect: 'read', input_schema: { ...empty, title: 'Materials panel' }, slots: [{ kind: 'ribbon', name: 'Sheet Metal' }] },
+        // Also the workspace's on_enter hook, which passes {"workspace": "sendcutsend"}.
+        { name: 'refresh', effect: 'read', input_schema: { type: 'object', properties: { workspace: { type: 'string' } } } },
         { name: 'filter', effect: 'edit', input_schema: empty },
         { name: 'pick', effect: 'read', input_schema: empty },
         { name: 'use', effect: 'edit', input_schema: empty },
@@ -49,6 +50,7 @@ export function toManifest(pluginData) {
           // `sheet.flat_pattern` counts as an edit command, so a read entry may not call it.
           effect: 'edit',
           input_schema: {
+            title: 'Check part',
             type: 'object',
             required: ['body'],
             properties: {
@@ -66,13 +68,14 @@ export function toManifest(pluginData) {
         {
           name: 'export',
           effect: 'edit',
-          input_schema: { type: 'object', required: ['body'], properties: { body: bodyField } },
+          input_schema: { title: 'Export for SendCutSend', type: 'object', required: ['body'], properties: { body: bodyField } },
           slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
         },
         {
           name: 'apply',
           effect: 'edit',
           input_schema: {
+            title: 'Apply material',
             type: 'object',
             required: ['material', 'body'],
             properties: {
@@ -85,6 +88,8 @@ export function toManifest(pluginData) {
           slots: [{ kind: 'ribbon', name: 'Sheet Metal' }],
         },
       ],
+      // One "SendCutSend" button with a drop-down in the Model tab's Plugins group.
+      ribbon_groups: [{ label: 'SendCutSend', entries: ['panel', 'apply', 'check', 'export'] }],
       ui: {
         ui_version: 1,
         panels: [
@@ -149,7 +154,27 @@ export function toManifest(pluginData) {
             },
           },
         ],
-        workspaces: [],
+        workspaces: [
+          {
+            id: 'sendcutsend',
+            name: 'SendCutSend',
+            icon: 'flange',
+            applies_to: ['part'],
+            ribbon: [
+              {
+                name: 'SendCutSend',
+                groups: [
+                  { name: 'Material', entries: ['apply', 'panel'] },
+                  { name: 'Part', entries: ['check', 'export'] },
+                ],
+              },
+            ],
+            panels: [['right', ['sendcutsend']]],
+            builtin_panels: ['browser'],
+            on_enter: 'refresh',
+            on_exit: null,
+          },
+        ],
       },
       limits: { fuel: 2000000000, memory_mib: 64, deadline_ms: 10000 },
     },

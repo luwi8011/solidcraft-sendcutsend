@@ -13,8 +13,8 @@ mod plugin {
     use crate::data::{self, DEFAULT_FILTER, FILTERS, Material};
     use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
     use craft::plugin::ui::{
-        self, ButtonSpec, Column, Declarations, DockZone, Field, FieldKind, FormSpec, Layout, Node, PanelSpec, SelectionMode, TableSpec,
-        UiEvent, Widget,
+        self, ButtonSpec, Column, Declarations, DesignKind, DockZone, Field, FieldKind, FormSpec, Layout, Node, PanelSpec, RibbonGroup,
+        RibbonTab, SelectionMode, TableSpec, UiEvent, Widget, WorkspaceSpec,
     };
     use craft::plugin::{commands, forms, user_storage};
     use serde_json::{Value, json};
@@ -362,7 +362,19 @@ mod plugin {
                 zones: vec![DockZone::Right, DockZone::Left],
                 layout: Layout { root: 0, nodes },
             };
-            Declarations { ui_version: 1, panels: vec![panel], workspaces: vec![] }
+            let group = |name: &str, entries: &[&str]| RibbonGroup { name: name.into(), entries: entries.iter().map(|e| e.to_string()).collect() };
+            let workspace = WorkspaceSpec {
+                id: PANEL.into(),
+                name: "SendCutSend".into(),
+                icon: "flange".into(),
+                applies_to: vec![DesignKind::Part],
+                ribbon: vec![RibbonTab { name: "SendCutSend".into(), groups: vec![group("Material", &["apply", "panel"]), group("Part", &["check", "export"])] }],
+                panels: vec![(DockZone::Right, vec![PANEL.into()])],
+                builtin_panels: vec!["browser".into()],
+                on_enter: Some("refresh".into()),
+                on_exit: None,
+            };
+            Declarations { ui_version: 1, panels: vec![panel], workspaces: vec![workspace] }
         }
 
         fn on_event(_event: UiEvent) -> Result<(), PluginError> {
