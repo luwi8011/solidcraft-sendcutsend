@@ -1,4 +1,4 @@
-# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.1)
+# Handoff: SendCutSend for SolidCraft (2026-12-03, v0.3.2)
 
 Read first: [README.md](README.md) (usage, build, releasing, data), [PLAN.md](PLAN.md) (phases, decisions),
 workspace notes in `/config/workspace/AGENTS.md` (section "SolidCraft add-ons", tools list).
@@ -48,7 +48,22 @@ Still open:
 
 - Dialog headers show the plugin's long description (0.53 has no per-entry description).
 - Buttons use the generic plug icon; entry icons (`x-solidcraft-icon`, SVG subset) are possible.
-- Columns are cramped in a narrow card; the table scrolls sideways.
+- Columns are cramped in a narrow card (the Material column truncates long names).
+
+## v0.3.2 (released 2026-12-03): picking by material and thickness (Lucas's request)
+
+- Panel table shows only **Material** and **Thickness** ("0.063 in (14 ga)", "(not bent)"). K, radius,
+  density and gauge columns are gone (`data/table.rs` rows: sku, name, group, category, thickness label, bends).
+- `materials.json` is ordered by group, then category (family), then name, then thickness (`byMaterial` in
+  `plugin-data.mjs`). `BY_THICKNESS` in table.rs gives the thinnest-first order.
+- Panel **Sort** (Material / Thickness), saved per user like Show (`sort` entry). Show gained metal families
+  (Aluminum, Brass, Copper, Stainless Steel, Steel, Titanium) in place of "Metals".
+- Apply/Check dialogs: `kind` (material name) and `material` (SKU) whose options carry
+  `x-solidcraft-when {field: kind}`; the options are shared through top-level `$defs.thickness`. Scripted
+  calls must pass `kind`, or SolidCraft refuses the SKU (test `apply-without-kind`).
+- plugin.json is now written compact (it was 64,800 bytes pretty-printed, against SolidCraft's 64 KiB cap; now about 33 KB).
+- Verified on the VM with screenshots: Sort by thickness, two-step dialog prefilled from a table row,
+  Apply → "SCS G90 Galvanized 0.059 in (16 ga)".
 
 ## Windows VM testing notes (win11-kinect)
 
@@ -60,11 +75,9 @@ Still open:
 
 ## Next steps
 
-1. **Laptop:** 0.3.1 is installed in the running app (exports folder
-   `Documents\SolidCraft\SendCutSend`, updates from `luwi8011/solidcraft-sendcutsend`). The open window
-   still draws the old panel layout until SolidCraft restarts. It wasn't restarted because the "CZ75 Trigger"
-   design had unsaved changes. That window presented no frames over SSH, so it couldn't be screenshotted
-   or clicked.
+1. **Laptop:** 0.3.2 is installed in the running app (exports folder `Documents\SolidCraft\SendCutSend`,
+   updates from `luwi8011/solidcraft-sendcutsend`). The window keeps the old panel until SolidCraft restarts.
+   I didn't restart it: on 12-03 an "Untitled" design had unsaved changes.
 2. Optional polish from the list above.
 3. Phase 4 Workshop after Lucas signs in at workshop.solidcraft.io. Later ideas: PLAN.md.
 
